@@ -1,0 +1,29 @@
+name: status-check
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: status-check
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Load previous status (status branch)
+        run: |
+          git fetch origin status:status 2>/dev/null && git show status:status.json > status.json || true
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: node scripts/check.mjs status.json
+      - name: Publish status.json to the status branch
+        run: |
+          git config user.name "radar-bot"; git config user.email "radar-bot@users.noreply.github.com"
+          cp status.json /tmp/status.json
+          git checkout --orphan status-new
+          git rm -rf . >/dev/null 2>&1 || true
+          cp /tmp/status.json status.json
+          git add status.json
+          git commit -m "status $(date -u +%FT%TZ)"
+          git push -f origin status-new:status

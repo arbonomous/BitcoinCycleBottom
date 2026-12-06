@@ -1,1534 +1,192 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BTC Cycle Bottom Radar & Capitulation Gauge</title>
-    <style>
-    /* Tailwind Preflight Reset */
-    *, ::before, ::after { box-sizing: border-box; border-width: 0; border-style: solid; border-color: #1e293b; }
-    html { line-height: 1.5; -webkit-text-size-adjust: 100%; font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif; }
-    body { margin: 0; line-height: inherit; background-color: #06080d; color: #e2e8f0; font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif; overflow-x: hidden; }
-    h1, h2, h3, h4, p { margin: 0; }
-    button, input { font-family: inherit; font-size: 100%; color: inherit; margin: 0; padding: 0; }
-    button { background-color: transparent; background-image: none; }
-    svg, canvas { display: block; vertical-align: middle; }
-
-    /* Custom Institutional Range Sliders */
-    input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; height: 6px; background: #1e293b; border-radius: 999px; outline: none; }
-    input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 16px; height: 16px; border-radius: 50%; background: #10b981; border: 2px solid #06080d; cursor: pointer; box-shadow: 0 0 10px rgba(16, 185, 129, 0.5); transition: transform 0.15s ease, background-color 0.15s ease; }
-    input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.15); background: #34d399; }
-    input[type="range"]::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; background: #10b981; border: 2px solid #06080d; cursor: pointer; }
-    .grid-bg { background-image: linear-gradient(to right, rgba(30, 41, 59, 0.25) 1px, transparent 1px), linear-gradient(to bottom, rgba(30, 41, 59, 0.25) 1px, transparent 1px); background-size: 28px 28px; }
-    .glow-emerald { box-shadow: 0 0 25px rgba(16, 185, 129, 0.12); }
-
-    /* Inlined Tailwind Utilities */
-    .antialiased { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
-    .selection\:bg-emerald-500\/30 ::selection { background-color: rgba(16, 185, 129, 0.3); }
-    .selection\:text-emerald-200 ::selection { color: #a7f3d0; }
-    .min-h-screen { min-height: 100vh; }
-    .max-w-7xl { max-width: 80rem; }
-    .max-w-\[300px\] { max-width: 300px; }
-    .mx-auto { margin-left: auto; margin-right: auto; }
-    .my-3 { margin-top: 0.75rem; margin-bottom: 0.75rem; }
-    .mt-0\.5 { margin-top: 0.125rem; }
-    .mt-1 { margin-top: 0.25rem; }
-    .mt-2 { margin-top: 0.5rem; }
-    .mt-4 { margin-top: 1rem; }
-    .mb-0\.5 { margin-bottom: 0.125rem; }
-    .mb-1 { margin-bottom: 0.25rem; }
-    .mb-1\.5 { margin-bottom: 0.375rem; }
-    .mb-2 { margin-bottom: 0.5rem; }
-    .mb-3 { margin-bottom: 0.75rem; }
-    .mb-4 { margin-bottom: 1rem; }
-    .p-2 { padding: 0.5rem; }
-    .p-2\.5 { padding: 0.625rem; }
-    .p-3 { padding: 0.75rem; }
-    .p-3\.5 { padding: 0.875rem; }
-    .p-4 { padding: 1rem; }
-    .p-5 { padding: 1.25rem; }
-    .px-1\.5 { padding-left: 0.375rem; padding-right: 0.375rem; }
-    .px-2 { padding-left: 0.5rem; padding-right: 0.5rem; }
-    .px-2\.5 { padding-left: 0.625rem; padding-right: 0.625rem; }
-    .px-3 { padding-left: 0.75rem; padding-right: 0.75rem; }
-    .px-4 { padding-left: 1rem; padding-right: 1rem; }
-    .py-0\.5 { padding-top: 0.125rem; padding-bottom: 0.125rem; }
-    .py-1 { padding-top: 0.25rem; padding-bottom: 0.25rem; }
-    .py-1\.5 { padding-top: 0.375rem; padding-bottom: 0.375rem; }
-    .py-2 { padding-top: 0.5rem; padding-bottom: 0.5rem; }
-    .py-3 { padding-top: 0.75rem; padding-bottom: 0.75rem; }
-    .py-6 { padding-top: 1.5rem; padding-bottom: 1.5rem; }
-    .pt-3 { padding-top: 0.75rem; }
-    .pt-4 { padding-top: 1rem; }
-    .pl-7 { padding-left: 1.75rem; }
-    .pr-3 { padding-right: 0.75rem; }
-
-    .sticky { position: sticky; }
-    .relative { position: relative; }
-    .absolute { position: absolute; }
-    .top-0 { top: 0px; }
-    .bottom-2 { bottom: 0.5rem; }
-    .left-3 { left: 0.75rem; }
-    .z-10 { z-index: 10; }
-    .z-30 { z-index: 30; }
-
-    .block { display: block; }
-    .inline-block { display: inline-block; }
-    .flex { display: flex; }
-    .grid { display: grid; }
-    .hidden { display: none; }
-    .flex-col { flex-direction: column; }
-    .flex-wrap { flex-wrap: wrap; }
-    .items-start { align-items: flex-start; }
-    .items-center { align-items: center; }
-    .items-baseline { align-items: baseline; }
-    .justify-center { justify-content: center; }
-    .justify-between { justify-content: space-between; }
-    .shrink-0 { flex-shrink: 0; }
-    .grid-cols-1 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
-    .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .gap-1 { gap: 0.25rem; }
-    .gap-1\.5 { gap: 0.375rem; }
-    .gap-2 { gap: 0.5rem; }
-    .gap-2\.5 { gap: 0.625rem; }
-    .gap-3 { gap: 0.75rem; }
-    .gap-4 { gap: 1rem; }
-    .gap-6 { gap: 1.5rem; }
-    .space-y-2 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.5rem; }
-    .space-y-4 > :not([hidden]) ~ :not([hidden]) { margin-top: 1rem; }
-    .space-y-6 > :not([hidden]) ~ :not([hidden]) { margin-top: 1.5rem; }
-
-    .w-2 { width: 0.5rem; }
-    .w-2\.5 { width: 0.625rem; }
-    .w-3\.5 { width: 0.875rem; }
-    .w-9 { width: 2.25rem; }
-    .w-full { width: 100%; }
-    .h-0\.5 { height: 0.125rem; }
-    .h-1\.5 { height: 0.375rem; }
-    .h-2 { height: 0.5rem; }
-    .h-2\.5 { height: 0.625rem; }
-    .h-3\.5 { height: 0.875rem; }
-    .h-9 { height: 2.25rem; }
-    .h-\[250px\] { height: 250px; }
-    .h-full { height: 100%; }
-
-    .overflow-hidden { overflow: hidden; }
-    .overflow-visible { overflow: visible; }
-    .pointer-events-none { pointer-events: none; }
-    .cursor-pointer { cursor: pointer; }
-    .backdrop-blur-md { -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
-    .shadow-xl { box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.4), 0 8px 10px -6px rgba(0, 0, 0, 0.4); }
-
-    .rounded { border-radius: 0.25rem; }
-    .rounded-xs { border-radius: 0.125rem; }
-    .rounded-lg { border-radius: 0.5rem; }
-    .rounded-xl { border-radius: 0.75rem; }
-    .rounded-2xl { border-radius: 1rem; }
-    .rounded-full { border-radius: 9999px; }
-
-    .border { border-width: 1px; }
-    .border-t { border-top-width: 1px; }
-    .border-b { border-bottom-width: 1px; }
-    .border-slate-700 { border-color: #334155; }
-    .border-slate-800 { border-color: #1e293b; }
-    .border-slate-800\/80 { border-color: rgba(30, 41, 59, 0.8); }
-    .border-slate-800\/90 { border-color: rgba(30, 41, 59, 0.9); }
-    .border-emerald-500\/20 { border-color: rgba(16, 185, 129, 0.2); }
-    .border-emerald-500\/30 { border-color: rgba(16, 185, 129, 0.3); }
-    .border-emerald-500\/35 { border-color: rgba(16, 185, 129, 0.35); }
-    .border-emerald-500\/40 { border-color: rgba(16, 185, 129, 0.4); }
-    .border-emerald-500\/50 { border-color: rgba(16, 185, 129, 0.5); }
-    .border-amber-500\/30 { border-color: rgba(245, 158, 11, 0.3); }
-    .border-rose-500\/30 { border-color: rgba(244, 63, 94, 0.3); }
-    .focus\:border-emerald-500:focus { border-color: #10b981; }
-    .focus\:outline-none:focus { outline: 2px solid transparent; outline-offset: 2px; }
-
-    .bg-\[\#06080d\] { background-color: #06080d; }
-    .bg-\[\#06080d\]\/90 { background-color: rgba(6, 8, 13, 0.9); }
-    .bg-\[\#070a10\] { background-color: #070a10; }
-    .bg-\[\#0a0e15\] { background-color: #0a0e15; }
-    .bg-\[\#0c1018\] { background-color: #0c1018; }
-    .bg-white { background-color: #ffffff; }
-    .bg-slate-600 { background-color: #475569; }
-    .bg-slate-800 { background-color: #1e293b; }
-    .bg-slate-900 { background-color: #0f172a; }
-    .bg-slate-900\/50 { background-color: rgba(15, 23, 42, 0.5); }
-    .bg-slate-900\/60 { background-color: rgba(15, 23, 42, 0.6); }
-    .bg-slate-900\/80 { background-color: rgba(15, 23, 42, 0.8); }
-    .bg-slate-900\/95 { background-color: rgba(15, 23, 42, 0.95); }
-    .bg-amber-400 { background-color: #fbbf24; }
-    .bg-amber-500\/10 { background-color: rgba(245, 158, 11, 0.1); }
-    .bg-amber-500\/15 { background-color: rgba(245, 158, 11, 0.15); }
-    .bg-cyan-400 { background-color: #22d3ee; }
-    .bg-emerald-400 { background-color: #34d399; }
-    .bg-emerald-500\/10 { background-color: rgba(16, 185, 129, 0.1); }
-    .bg-emerald-500\/15 { background-color: rgba(16, 185, 129, 0.15); }
-    .bg-emerald-500\/20 { background-color: rgba(16, 185, 129, 0.2); }
-    .bg-emerald-500\/25 { background-color: rgba(16, 185, 129, 0.25); }
-    .bg-rose-500\/10 { background-color: rgba(244, 63, 94, 0.1); }
-    .bg-rose-500\/15 { background-color: rgba(244, 63, 94, 0.15); }
-    .bg-gradient-to-br { background-image: linear-gradient(to bottom right, #0f172a, #0a1219); }
-    .hover\:bg-slate-700:hover { background-color: #334155; }
-    .hover\:bg-slate-800:hover { background-color: #1e293b; }
-
-    .font-mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
-    .font-medium { font-weight: 500; }
-    .font-semibold { font-weight: 600; }
-    .font-bold { font-weight: 700; }
-    .uppercase { text-transform: uppercase; }
-    .text-center { text-align: center; }
-    .leading-relaxed { line-height: 1.625; }
-    .tracking-tight { letter-spacing: -0.025em; }
-    .tracking-wider { letter-spacing: 0.05em; }
-    .tracking-widest { letter-spacing: 0.1em; }
-    .text-\[10px\] { font-size: 10px; line-height: 1.4; }
-    .text-\[11px\] { font-size: 11px; line-height: 1.4; }
-    .text-xs { font-size: 0.75rem; line-height: 1rem; }
-    .text-sm { font-size: 0.875rem; line-height: 1.25rem; }
-    .text-base { font-size: 1rem; line-height: 1.5rem; }
-    .text-lg { font-size: 1.125rem; line-height: 1.75rem; }
-    .text-xl { font-size: 1.25rem; line-height: 1.75rem; }
-    .text-2xl { font-size: 1.5rem; line-height: 2rem; }
-    .text-4xl { font-size: 2.25rem; line-height: 2.5rem; }
-
-    .text-white { color: #ffffff; }
-    .text-slate-200 { color: #e2e8f0; }
-    .text-slate-300 { color: #cbd5e1; }
-    .text-slate-400 { color: #94a3b8; }
-    .text-slate-500 { color: #64748b; }
-    .text-amber-400 { color: #fbbf24; }
-    .text-cyan-400 { color: #22d3ee; }
-    .text-emerald-300 { color: #6ee7b7; }
-    .text-emerald-400 { color: #34d399; }
-    .text-rose-400 { color: #fb7185; }
-
-    .transition { transition-property: color, background-color, border-color, opacity, transform; transition-duration: 150ms; }
-    .transition-all { transition-property: all; transition-duration: 150ms; }
-    .transition-colors { transition-property: color, background-color, border-color; transition-duration: 150ms; }
-    .duration-300 { transition-duration: 300ms; }
-    @keyframes pulse { 50% { opacity: .5; } }
-    .animate-pulse { animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
-
-    @media (min-width: 640px) {
-      .sm\:inline { display: inline; }
-      .sm\:inline-flex { display: inline-flex; }
-      .sm\:flex-row { flex-direction: row; }
-      .sm\:items-center { align-items: center; }
-      .sm\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .sm\:grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-      .sm\:h-\[280px\] { height: 280px; }
-      .sm\:p-4 { padding: 1rem; }
-      .sm\:p-6 { padding: 1.5rem; }
-      .sm\:px-6 { padding-left: 1.5rem; padding-right: 1.5rem; }
-      .sm\:text-base { font-size: 1rem; line-height: 1.5rem; }
-      .sm\:text-lg { font-size: 1.125rem; line-height: 1.75rem; }
-      .sm\:text-3xl { font-size: 1.875rem; line-height: 2.25rem; }
-      .sm\:text-5xl { font-size: 3rem; line-height: 1; }
-    }
-    @media (min-width: 768px) {
-      .md\:flex-row { flex-direction: row; }
-      .md\:items-center { align-items: center; }
-    }
-    @media (min-width: 1024px) {
-      .lg\:grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-      .lg\:grid-cols-12 { grid-template-columns: repeat(12, minmax(0, 1fr)); }
-      .lg\:col-span-5 { grid-column: span 5 / span 5; }
-      .lg\:col-span-7 { grid-column: span 7 / span 7; }
-      .lg\:px-8 { padding-left: 2rem; padding-right: 2rem; }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0f17">
+<title>BTC Bottom Radar</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b0f17'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%2334d399' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%2334d399'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#0b0f17;--card:#131a26;--line:#223049;--tx:#e6edf6;--mut:#8b9bb4;--g:#34d399;--y:#fbbf24;--r:#f87171;--b:#60a5fa}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 -apple-system,system-ui,Segoe UI,Roboto,sans-serif;padding:env(safe-area-inset-top) 0 40px}
+.wrap{max-width:760px;margin:0 auto;padding:12px}
+header{display:flex;justify-content:space-between;align-items:flex-end;gap:8px;padding:6px 2px 10px}
+h1{font-size:15px;margin:0;color:var(--mut);font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+.price{font-size:34px;font-weight:700;font-variant-numeric:tabular-nums}
+.sub{color:var(--mut);font-size:13px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--g);margin-right:6px;animation:p 2s infinite}
+.dot.off{background:var(--r);animation:none}
+@keyframes p{50%{opacity:.3}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
+.score{display:flex;align-items:center;gap:16px}
+.ring{width:112px;height:112px;flex:none;position:relative}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:34px}
+.lvl{font-size:20px;font-weight:700}
+.note{color:var(--mut);font-size:14px;margin-top:2px}
+.scale{display:flex;gap:3px;margin-top:12px}.scale i{flex:1;height:6px;border-radius:3px;background:var(--line)}
+.scale i.on{background:var(--c)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.kv{background:#0f1520;border:1px solid var(--line);border-radius:10px;padding:10px}
+.kv span{display:block;color:var(--mut);font-size:12px}.kv b{font-size:18px;font-variant-numeric:tabular-nums}
+h2{font-size:14px;margin:0 0 8px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
+.sig{padding:10px 0;border-top:1px solid var(--line)}.sig:first-of-type{border-top:0}
+.sig .top{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.sig .nm{font-weight:600}.sig .val{font-variant-numeric:tabular-nums}
+.bar{height:6px;background:var(--line);border-radius:3px;margin:6px 0 4px;overflow:hidden}.bar i{display:block;height:100%}
+.tag{font-size:11px;padding:1px 6px;border-radius:999px;border:1px solid var(--line);color:var(--mut);white-space:nowrap}
+.tag.live{color:var(--g);border-color:#1f6f55}.tag.day{color:var(--b);border-color:#2b5a99}.tag.calc{color:var(--y);border-color:#8a6a14}
+.why{color:var(--mut);font-size:12.5px}
+canvas{width:100%;height:230px;display:block}
+.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--mut);margin-top:6px}.legend i{display:inline-block;width:10px;height:3px;margin-right:4px;vertical-align:middle}
+input{background:#0f1520;color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:16px;width:150px}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px 4px;border-top:1px solid var(--line);text-align:left}th{color:var(--mut);font-weight:500;font-size:12px}
+tr.cur td{background:#0f1f1b;color:var(--g)}
+.warn{color:var(--y);font-size:13px}
+footer{color:var(--mut);font-size:12.5px;margin-top:14px}
+a{color:var(--b)}
+</style>
 </head>
-<body class="min-h-screen grid-bg antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
-
-  <!-- Top Institutional Status Bar -->
-  <header class="sticky top-0 z-30 border-b border-slate-800/80 bg-[#06080d]/90 backdrop-blur-md">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <div class="w-9 h-9 rounded-lg bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400 font-mono font-bold text-lg">
-          ₿
-        </div>
-        <div>
-          <div class="flex items-center gap-2">
-            <h1 class="text-sm sm:text-base font-bold tracking-tight text-white">BTC CYCLE BOTTOM RADAR</h1>
-            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono font-semibold bg-slate-800 text-slate-300 border border-slate-700">
-              QUANT TERMINAL v4.2
-            </span>
-          </div>
-          <p class="text-[11px] text-slate-400 font-mono">4-Year Halving Capitulation &amp; Confluence Engine</p>
-        </div>
-      </div>
-
-      <!-- Live Feed Status & Refresh -->
-      <div class="flex items-center gap-3">
-        <div id="feed-status-badge" class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-xs font-mono">
-          <span id="feed-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
-          <span id="feed-status-text" class="text-slate-300">SYNCING MARKET DATA...</span>
-        </div>
-        <button id="refresh-data-btn" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-mono transition flex items-center gap-1.5 cursor-pointer" title="Re-fetch live CoinGecko data">
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
-          <span class="hidden sm:inline">SYNC</span>
-        </button>
-      </div>
-    </div>
-  </header>
-
-  <!-- Main Terminal Container -->
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
-
-    <!-- Historical Cycle Bottom Preset Bar -->
-    <section class="rounded-xl bg-[#0c1018] border border-slate-800/90 p-3.5 sm:p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
-      <div class="flex items-center gap-2">
-        <span class="text-xs font-mono uppercase tracking-wider text-slate-400">Cycle Benchmark Presets:</span>
-        <span id="active-preset-label" class="text-xs font-mono font-semibold text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded">
-          DEC 2026 LIVE / BASELINE
-        </span>
-      </div>
-      <div class="flex flex-wrap items-center gap-2">
-        <button data-preset="current" class="preset-btn px-3 py-1.5 rounded-lg text-xs font-mono font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 transition cursor-pointer">
-          Current (Dec '26)
-        </button>
-        <button data-preset="2022" class="preset-btn px-3 py-1.5 rounded-lg text-xs font-mono font-medium bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 transition cursor-pointer">
-          Nov 2022 ($15.5k)
-        </button>
-        <button data-preset="2018" class="preset-btn px-3 py-1.5 rounded-lg text-xs font-mono font-medium bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 transition cursor-pointer">
-          Dec 2018 ($3.2k)
-        </button>
-        <button data-preset="2015" class="preset-btn px-3 py-1.5 rounded-lg text-xs font-mono font-medium bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 transition cursor-pointer">
-          Jan 2015 ($170)
-        </button>
-      </div>
-    </section>
-
-    <!-- Top Row: Confluence Gauge + Price Band Chart -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-
-      <!-- Left 5 Cols: Composite True Bottom Confluence Score -->
-      <section class="lg:col-span-5 rounded-2xl bg-[#0c1018] border border-slate-800 p-5 sm:p-6 flex flex-col justify-between glow-emerald">
-        <div>
-          <div class="flex items-center justify-between mb-2">
-            <h2 class="text-xs font-mono uppercase tracking-wider text-slate-400">Composite Bottom Confluence</h2>
-            <span id="signal-count-badge" class="px-2.5 py-0.5 rounded-full text-xs font-mono font-semibold bg-amber-500/10 text-amber-400 border border-amber-500/30">
-              3 / 8 Signals Triggered
-            </span>
-          </div>
-
-          <!-- Radial Arc Gauge -->
-          <div class="relative flex flex-col items-center justify-center my-3">
-            <svg viewBox="0 0 260 155" class="w-full max-w-[300px] overflow-visible">
-              <defs>
-                <linearGradient id="gaugeGradient" x1="0%" y1="0%" x2="100%" y2="0%">
-                  <stop offset="0%" stop-color="#ef4444" />
-                  <stop offset="45%" stop-color="#f59e0b" />
-                  <stop offset="75%" stop-color="#10b981" />
-                  <stop offset="100%" stop-color="#34d399" />
-                </linearGradient>
-              </defs>
-              <!-- Background Track -->
-              <path d="M 25 135 A 105 105 0 0 1 235 135" fill="none" stroke="#1e293b" stroke-width="18" stroke-linecap="round" />
-              <!-- Active Progress Arc -->
-              <path id="gauge-arc" d="M 25 135 A 105 105 0 0 1 235 135" fill="none" stroke="url(#gaugeGradient)" stroke-width="18" stroke-linecap="round"
-                    stroke-dasharray="329.87" stroke-dashoffset="115" style="transition: stroke-dashoffset 0.5s cubic-bezier(0.22, 1, 0.36, 1);" />
-              <!-- Threshold Tick at 85 -->
-              <line x1="216" y1="68" x2="228" y2="59" stroke="#34d399" stroke-width="2" />
-              <text x="232" y="56" fill="#34d399" font-size="9" font-family="JetBrains Mono">85+ ALL-IN</text>
-            </svg>
-
-            <div class="absolute bottom-2 text-center">
-              <div class="flex items-baseline justify-center gap-1">
-                <span id="confluence-score" class="text-4xl sm:text-5xl font-mono font-bold text-white tracking-tight">64</span>
-                <span class="text-sm font-mono text-slate-400">/ 100</span>
-              </div>
-              <div class="text-[11px] font-mono text-slate-400 uppercase tracking-widest mt-0.5">Bottom Probability Index</div>
-            </div>
-          </div>
-
-          <!-- Regime Classification Box -->
-          <div id="regime-box" class="mt-2 p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-center transition-colors">
-            <div class="text-[10px] font-mono uppercase tracking-widest text-slate-400 mb-0.5">Current Market Regime</div>
-            <div id="regime-title" class="text-base sm:text-lg font-bold text-amber-400">Value Accumulation Zone</div>
-            <p id="regime-desc" class="text-xs text-slate-300 mt-1 leading-relaxed">
-              Price is below 200-DMA &amp; Realized Price, but deep on-chain capitulation hasn't fully flushed. Favor staged DCA over lump-sum rotation.
-            </p>
-          </div>
-        </div>
-
-        <!-- Mini Sub-Score Breakdown -->
-        <div class="grid grid-cols-3 gap-2.5 mt-4 pt-4 border-t border-slate-800/80 text-center font-mono">
-          <div class="p-2 rounded-lg bg-slate-900/80 border border-slate-800">
-            <div class="text-[10px] text-slate-400">PRICE / TECH</div>
-            <div id="subscore-price" class="text-sm font-bold text-emerald-400 mt-0.5">68%</div>
-          </div>
-          <div class="p-2 rounded-lg bg-slate-900/80 border border-slate-800">
-            <div class="text-[10px] text-slate-400">ON-CHAIN</div>
-            <div id="subscore-onchain" class="text-sm font-bold text-amber-400 mt-0.5">58%</div>
-          </div>
-          <div class="p-2 rounded-lg bg-slate-900/80 border border-slate-800">
-            <div class="text-[10px] text-slate-400">SENTIMENT</div>
-            <div id="subscore-sentiment" class="text-sm font-bold text-amber-400 mt-0.5">65%</div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Right 7 Cols: Interactive Price, 200-DMA & Realized Price Band Chart -->
-      <section class="lg:col-span-7 rounded-2xl bg-[#0c1018] border border-slate-800 p-5 sm:p-6 flex flex-col justify-between">
-        <div>
-          <div class="flex flex-wrap items-start justify-between gap-3 mb-4">
-            <div>
-              <h2 class="text-xs font-mono uppercase tracking-wider text-slate-400">365-Day Structural Capitulation Bands</h2>
-              <div class="flex items-baseline gap-3 mt-1">
-                <span id="hero-price" class="text-2xl sm:text-3xl font-mono font-bold text-white">$41,938</span>
-                <span id="hero-drawdown" class="text-xs font-mono px-2 py-0.5 rounded bg-rose-500/15 text-rose-400 border border-rose-500/30">
-                  -66.7% from $126k ATH
-                </span>
-              </div>
-            </div>
-
-            <!-- Legend -->
-            <div class="flex flex-wrap items-center gap-3 text-[11px] font-mono">
-              <span class="flex items-center gap-1.5 text-slate-300"><span class="w-2.5 h-0.5 bg-white inline-block"></span>BTC Spot</span>
-              <span class="flex items-center gap-1.5 text-amber-400"><span class="w-2.5 h-0.5 bg-amber-400 inline-block"></span>200-DMA</span>
-              <span class="flex items-center gap-1.5 text-cyan-400"><span class="w-2.5 h-0.5 bg-cyan-400 inline-block"></span>Realized Price</span>
-              <span class="flex items-center gap-1.5 text-emerald-400"><span class="w-2.5 h-2.5 bg-emerald-500/25 border border-emerald-500/50 rounded-xs inline-block"></span>-77% to -85% Floor Zone</span>
-            </div>
-          </div>
-
-          <!-- Responsive Canvas Container -->
-          <div class="relative w-full h-[250px] sm:h-[280px] rounded-xl bg-[#070a10] border border-slate-800/90 p-2">
-            <canvas id="cycleChart" class="w-full h-full block"></canvas>
-            <div id="chart-tooltip" class="hidden pointer-events-none absolute z-10 px-2.5 py-1.5 rounded-lg bg-slate-900/95 border border-slate-700 text-[11px] font-mono text-slate-200 shadow-xl"></div>
-          </div>
-        </div>
-
-        <!-- Bottom Historical Floor Reference Strip -->
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4 pt-3 border-t border-slate-800/80 font-mono text-xs">
-          <div>
-            <div class="text-[10px] text-slate-400">CYCLE PEAK (OCT '25)</div>
-            <div id="stat-ath" class="font-semibold text-slate-200 mt-0.5">$126,000</div>
-          </div>
-          <div>
-            <div class="text-[10px] text-slate-400">EST. REALIZED PRICE</div>
-            <div id="stat-realized" class="font-semibold text-cyan-400 mt-0.5">$52,420</div>
-          </div>
-          <div>
-            <div class="text-[10px] text-slate-400">HIST. -77% FLOOR</div>
-            <div id="stat-floor77" class="font-semibold text-emerald-400 mt-0.5">$28,980</div>
-          </div>
-          <div>
-            <div class="text-[10px] text-slate-400">HIST. -84% MAX WASH</div>
-            <div id="stat-floor84" class="font-semibold text-emerald-300 mt-0.5">$20,160</div>
-          </div>
-        </div>
-      </section>
-    </div>
-
-    <!-- Middle Row: 4 Price-Derived Cycle Telemetry Cards -->
-    <section>
-      <div class="flex items-center justify-between mb-3">
-        <h2 class="text-xs font-mono uppercase tracking-wider text-slate-400">1. Price &amp; Cycle Telemetry (Auto-Calculated)</h2>
-        <span class="text-[11px] font-mono text-slate-500">4-Year Cycle Structural Metrics</span>
-      </div>
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-
-        <!-- Card 1: ATH Drawdown -->
-        <div class="rounded-xl bg-[#0c1018] border border-slate-800 p-4 flex flex-col justify-between">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-mono text-slate-400">ATH DRAWDOWN</span>
-            <span id="badge-drawdown" class="px-2 py-0.5 rounded text-[10px] font-mono font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30">
-              APPROACHING
-            </span>
-          </div>
-          <div class="my-3">
-            <div id="metric-drawdown" class="text-2xl font-mono font-bold text-white">-66.7%</div>
-            <div class="text-[11px] font-mono text-slate-400 mt-0.5">Target Bottom: <span class="text-emerald-400">-77% to -87%</span></div>
-          </div>
-          <div class="w-full bg-slate-800 h-1.5 rounded-full overflow-hidden">
-            <div id="bar-drawdown" class="bg-amber-400 h-full rounded-full transition-all duration-300" style="width: 78%"></div>
-          </div>
-        </div>
-
-        <!-- Card 2: Mayer Multiple -->
-        <div class="rounded-xl bg-[#0c1018] border border-slate-800 p-4 flex flex-col justify-between">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-mono text-slate-400">MAYER MULTIPLE</span>
-            <span id="badge-mayer" class="px-2 py-0.5 rounded text-[10px] font-mono font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
-              BOTTOM ZONE
-            </span>
-          </div>
-          <div class="my-3">
-            <div id="metric-mayer" class="text-2xl font-mono font-bold text-white">0.68x</div>
-            <div id="metric-200dma" class="text-[11px] font-mono text-slate-400 mt-0.5">200-DMA: $61,670 (Target &lt; 0.75)</div>
-          </div>
-          <div class="w-full bg-slate-800 h-1.5 rounded-full overflow-hidden">
-            <div id="bar-mayer" class="bg-emerald-400 h-full rounded-full transition-all duration-300" style="width: 85%"></div>
-          </div>
-        </div>
-
-        <!-- Card 3: RSI-14 -->
-        <div class="rounded-xl bg-[#0c1018] border border-slate-800 p-4 flex flex-col justify-between">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-mono text-slate-400">DAILY / WEEKLY RSI-14</span>
-            <span id="badge-rsi" class="px-2 py-0.5 rounded text-[10px] font-mono font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
-              OVERSOLD
-            </span>
-          </div>
-          <div class="my-3">
-            <div id="metric-rsi" class="text-2xl font-mono font-bold text-white">28.4</div>
-            <div class="text-[11px] font-mono text-slate-400 mt-0.5">Target Bottom: <span class="text-emerald-400">&lt; 30.0</span></div>
-          </div>
-          <div class="w-full bg-slate-800 h-1.5 rounded-full overflow-hidden">
-            <div id="bar-rsi" class="bg-emerald-400 h-full rounded-full transition-all duration-300" style="width: 82%"></div>
-          </div>
-        </div>
-
-        <!-- Card 4: Cycle Timeline Progress -->
-        <div class="rounded-xl bg-[#0c1018] border border-slate-800 p-4 flex flex-col justify-between">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-mono text-slate-400">BEAR DURATION</span>
-            <span id="badge-timeline" class="px-2 py-0.5 rounded text-[10px] font-mono font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
-              IN WINDOW
-            </span>
-          </div>
-          <div class="my-3">
-            <div id="metric-days" class="text-2xl font-mono font-bold text-white">425 Days</div>
-            <div class="text-[11px] font-mono text-slate-400 mt-0.5">Hist. Bottom Window: <span class="text-emerald-400">365–430d</span></div>
-          </div>
-          <div class="w-full bg-slate-800 h-1.5 rounded-full overflow-hidden">
-            <div id="bar-timeline" class="bg-emerald-400 h-full rounded-full transition-all duration-300" style="width: 95%"></div>
-          </div>
-        </div>
-
-      </div>
-    </section>
-
-    <!-- Bottom Row: Interactive On-Chain Calibration Sliders + $5,000 Deployment Calculator -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-
-      <!-- Left 7 Cols: Interactive On-Chain & Sentiment Calibration -->
-      <section class="lg:col-span-7 rounded-2xl bg-[#0c1018] border border-slate-800 p-5 sm:p-6">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-          <div>
-            <h2 class="text-xs font-mono uppercase tracking-wider text-slate-400">2. On-Chain &amp; Sentiment Calibration Sliders</h2>
-            <p class="text-xs text-slate-400 mt-0.5">Adjust live estimates or simulate extreme washout scenarios to test Confluence Score.</p>
-          </div>
-          <button id="reset-sliders-btn" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-[11px] font-mono transition cursor-pointer">
-            Reset Dec '26
-          </button>
-        </div>
-
-        <div class="space-y-4">
-
-          <!-- Slider 1: MVRV Z-Score -->
-          <div class="p-3.5 rounded-xl bg-slate-900/60 border border-slate-800/90">
-            <div class="flex items-center justify-between mb-1.5">
-              <div class="flex items-center gap-2">
-                <span class="text-xs font-semibold text-white">MVRV Z-Score</span>
-                <span class="text-[10px] font-mono text-slate-400">(Bottom Trigger: &le; 0.00)</span>
-              </div>
-              <div class="flex items-center gap-2">
-                <span id="val-mvrv" class="text-xs font-mono font-bold text-amber-400">0.15</span>
-                <span id="status-mvrv" class="px-1.5 py-0.5 rounded text-[10px] font-mono bg-amber-500/15 text-amber-400">NEAR</span>
-              </div>
-            </div>
-            <input id="slider-mvrv" type="range" min="-0.60" max="2.50" step="0.05" value="0.15" />
-            <div class="flex justify-between text-[10px] font-mono text-slate-500 mt-1">
-              <span>-0.60 (Max Pain)</span>
-              <span>0.00 (Green Box)</span>
-              <span>+2.50 (Overheated)</span>
-            </div>
-          </div>
-
-          <!-- Slider 2: Spot / Realized Price Ratio -->
-          <div class="p-3.5 rounded-xl bg-slate-900/60 border border-slate-800/90">
-            <div class="flex items-center justify-between mb-1.5">
-              <div class="flex items-center gap-2">
-                <span class="text-xs font-semibold text-white">Spot / Realized Price Ratio</span>
-                <span class="text-[10px] font-mono text-slate-400">(Bottom Trigger: &lt; 0.85)</span>
-              </div>
-              <div class="flex items-center gap-2">
-                <span id="val-realized" class="text-xs font-mono font-bold text-emerald-400">0.80x</span>
-                <span id="status-realized" class="px-1.5 py-0.5 rounded text-[10px] font-mono bg-emerald-500/15 text-emerald-400">TRIGGERED</span>
-              </div>
-            </div>
-            <input id="slider-realized" type="range" min="0.55" max="1.60" step="0.01" value="0.80" />
-            <div class="flex justify-between text-[10px] font-mono text-slate-500 mt-1">
-              <span>0.55x (2015/2018 Low)</span>
-              <span>1.00x (Cost Basis)</span>
-              <span>1.60x (Bull Trend)</span>
-            </div>
-          </div>
-
-          <!-- Slider 3: Puell Multiple -->
-          <div class="p-3.5 rounded-xl bg-slate-900/60 border border-slate-800/90">
-            <div class="flex items-center justify-between mb-1.5">
-              <div class="flex items-center gap-2">
-                <span class="text-xs font-semibold text-white">Puell Multiple (Miner Stress)</span>
-                <span class="text-[10px] font-mono text-slate-400">(Bottom Trigger: &lt; 0.50)</span>
-              </div>
-              <div class="flex items-center gap-2">
-                <span id="val-puell" class="text-xs font-mono font-bold text-amber-400">0.52</span>
-                <span id="status-puell" class="px-1.5 py-0.5 rounded text-[10px] font-mono bg-amber-500/15 text-amber-400">NEAR</span>
-              </div>
-            </div>
-            <input id="slider-puell" type="range" min="0.25" max="1.50" step="0.01" value="0.52" />
-            <div class="flex justify-between text-[10px] font-mono text-slate-500 mt-1">
-              <span>0.25 (Miner Capitulation)</span>
-              <span>0.50 (Green Zone)</span>
-              <span>1.50 (Healthy Revenue)</span>
-            </div>
-          </div>
-
-          <!-- Slider 4: % Supply in Profit -->
-          <div class="p-3.5 rounded-xl bg-slate-900/60 border border-slate-800/90">
-            <div class="flex items-center justify-between mb-1.5">
-              <div class="flex items-center gap-2">
-                <span class="text-xs font-semibold text-white">Percent of Supply in Profit</span>
-                <span class="text-[10px] font-mono text-slate-400">(Bottom Trigger: &lt; 50%)</span>
-              </div>
-              <div class="flex items-center gap-2">
-                <span id="val-supply" class="text-xs font-mono font-bold text-emerald-400">49%</span>
-                <span id="status-supply" class="px-1.5 py-0.5 rounded text-[10px] font-mono bg-emerald-500/15 text-emerald-400">TRIGGERED</span>
-              </div>
-            </div>
-            <input id="slider-supply" type="range" min="35" max="90" step="1" value="49" />
-            <div class="flex justify-between text-[10px] font-mono text-slate-500 mt-1">
-              <span>35% (Extreme Pain)</span>
-              <span>50% (Majority Underwater)</span>
-              <span>90% (Euphoria)</span>
-            </div>
-          </div>
-
-          <!-- Slider 5: Crypto Fear & Greed Index -->
-          <div class="p-3.5 rounded-xl bg-slate-900/60 border border-slate-800/90">
-            <div class="flex items-center justify-between mb-1.5">
-              <div class="flex items-center gap-2">
-                <span class="text-xs font-semibold text-white">Crypto Fear &amp; Greed Index</span>
-                <span class="text-[10px] font-mono text-slate-400">(Bottom Trigger: &le; 15)</span>
-              </div>
-              <div class="flex items-center gap-2">
-                <span id="val-fng" class="text-xs font-mono font-bold text-amber-400">22</span>
-                <span id="status-fng" class="px-1.5 py-0.5 rounded text-[10px] font-mono bg-amber-500/15 text-amber-400">FEAR</span>
-              </div>
-            </div>
-            <input id="slider-fng" type="range" min="5" max="80" step="1" value="22" />
-            <div class="flex justify-between text-[10px] font-mono text-slate-500 mt-1">
-              <span>5 (Max Revulsion)</span>
-              <span>15 (Capitulation)</span>
-              <span>80 (Extreme Greed)</span>
-            </div>
-          </div>
-
-        </div>
-      </section>
-
-      <!-- Right 5 Cols: $5,000 Capital Deployment Trigger Calculator -->
-      <section class="lg:col-span-5 rounded-2xl bg-[#0c1018] border border-slate-800 p-5 sm:p-6 flex flex-col justify-between">
-        <div>
-          <div class="flex items-center justify-between mb-3">
-            <h2 class="text-xs font-mono uppercase tracking-wider text-slate-400">3. Capital Deployment Trigger</h2>
-            <span class="px-2 py-0.5 rounded text-[10px] font-mono bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
-              RISK-MANAGED ROTATION
-            </span>
-          </div>
-
-          <!-- Editable Portfolio Size Input -->
-          <div class="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800 mb-4">
-            <label for="portfolio-input" class="block text-[11px] font-mono text-slate-400 mb-1">
-              TOTAL STOCK PORTFOLIO CAPITAL TO ROTATE ($)
-            </label>
-            <div class="relative flex items-center">
-              <span class="absolute left-3 text-slate-400 font-mono font-bold">$</span>
-              <input id="portfolio-input" type="number" min="100" step="100" value="5000"
-                     class="w-full pl-7 pr-3 py-2 rounded-lg bg-[#06080d] border border-slate-700 focus:border-emerald-500 focus:outline-none font-mono font-bold text-white text-base" />
-            </div>
-          </div>
-
-          <!-- Dynamic Allocation Recommendation Box -->
-          <div class="p-4 rounded-xl bg-gradient-to-br from-slate-900 to-[#0a1219] border border-emerald-500/30 mb-4">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-mono text-slate-400">RECOMMENDED DEPLOYMENT NOW</span>
-              <span id="deploy-pct-badge" class="text-sm font-mono font-bold text-emerald-400">30% TRANCHE</span>
-            </div>
-
-            <div class="grid grid-cols-2 gap-3 my-3">
-              <div class="p-3 rounded-lg bg-[#06080d]/90 border border-slate-800">
-                <div class="text-[10px] font-mono text-slate-400">ROTATE INTO BTC</div>
-                <div id="deploy-btc-usd" class="text-xl font-mono font-bold text-emerald-400 mt-0.5">$1,500</div>
-                <div id="deploy-btc-qty" class="text-[11px] font-mono text-slate-400 mt-0.5">&approx; 0.0358 BTC</div>
-              </div>
-              <div class="p-3 rounded-lg bg-[#06080d]/90 border border-slate-800">
-                <div class="text-[10px] font-mono text-slate-400">KEEP IN STOCKS / DRY POWDER</div>
-                <div id="keep-stocks-usd" class="text-xl font-mono font-bold text-slate-200 mt-0.5">$3,500</div>
-                <div id="keep-stocks-pct" class="text-[11px] font-mono text-slate-400 mt-0.5">70% Equity Buffer</div>
-              </div>
-            </div>
-
-            <!-- Visual Split Bar -->
-            <div class="w-full h-2.5 rounded-full bg-slate-800 overflow-hidden flex">
-              <div id="split-bar-btc" class="bg-emerald-400 h-full transition-all duration-300" style="width: 30%"></div>
-              <div id="split-bar-stocks" class="bg-slate-600 h-full transition-all duration-300" style="width: 70%"></div>
-            </div>
-          </div>
-
-          <!-- Institutional Tranche Ladder -->
-          <div>
-            <div class="text-[11px] font-mono uppercase tracking-wider text-slate-400 mb-2">Confluence Execution Ladder</div>
-            <div class="space-y-2 text-xs font-mono">
-              <div id="tier-1" class="flex items-center justify-between p-2.5 rounded-lg bg-slate-900/50 border border-slate-800">
-                <span class="text-slate-300">Score &lt; 55 (Early Drop)</span>
-                <span class="text-slate-400 font-semibold">10% Starter</span>
-              </div>
-              <div id="tier-2" class="flex items-center justify-between p-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/40">
-                <span class="text-emerald-300 font-semibold">Score 55–74 (Value Zone)</span>
-                <span class="text-emerald-400 font-bold">30% Active</span>
-              </div>
-              <div id="tier-3" class="flex items-center justify-between p-2.5 rounded-lg bg-slate-900/50 border border-slate-800">
-                <span class="text-slate-300">Score 75–84 (Deep Washout)</span>
-                <span class="text-slate-400 font-semibold">60% Heavy</span>
-              </div>
-              <div id="tier-4" class="flex items-center justify-between p-2.5 rounded-lg bg-slate-900/50 border border-slate-800">
-                <span class="text-slate-300">Score &ge; 85 (True Floor)</span>
-                <span class="text-slate-400 font-semibold">90–100% Max</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Risk Note -->
-        <div class="mt-4 pt-3 border-t border-slate-800/80 text-[11px] text-slate-400 leading-relaxed">
-          <strong class="text-slate-300">Execution Note:</strong> Staged rotation preserves equity upside and limits tax drag until on-chain metrics confirm generational capitulation (&ge;85/100).
-        </div>
-      </section>
-
-    </div>
-
-    <!-- Institutional Disclaimer Footer -->
-    <footer class="rounded-xl bg-[#0a0e15] border border-slate-800/80 p-4 text-[11px] text-slate-400 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
-      <p>
-        <span class="font-mono text-amber-400 font-semibold">DISCLAIMER:</span> Quantitative cycle indicators identify high-probability capitulation zones, not guaranteed exact single-tick bottoms. Past 4-year cycle behavior does not guarantee future returns. For informational and educational simulation only.
-      </p>
-      <span class="font-mono text-slate-500 shrink-0">DATA: COINGECKO API + QUANT BASELINE</span>
-    </footer>
-
-  </main>
-
-  <script>
-    (function () {
-      // ==========================================
-      // 1. STATE & BASELINE CONFIGURATION
-      // ==========================================
-      const DEC_2026_BASELINE = {
-        label: "DEC 2026 LIVE / BASELINE",
-        price: 41938,
-        ath: 126000,
-        athDate: new Date("2025-10-06T00:00:00Z"),
-        currentDate: new Date("2026-12-05T00:00:00Z"),
-        dma200: 61670,
-        realizedPrice: 52420,
-        rsi14: 28.4,
-        mvrv: 0.15,
-        realizedRatio: 0.80,
-        puell: 0.52,
-        supplyProfit: 49,
-        fng: 22,
-        history: []
-      };
-
-      const PRESETS = {
-        current: null, // Populated after live/baseline init
-        "2022": {
-          label: "NOV 2022 FTX CAPITULATION ($15.5k)",
-          price: 15590,
-          ath: 69000,
-          daysSinceAth: 376,
-          dma200: 21450,
-          realizedPrice: 20100,
-          rsi14: 24.8,
-          mvrv: -0.28,
-          realizedRatio: 0.77,
-          puell: 0.38,
-          supplyProfit: 45,
-          fng: 12
-        },
-        "2018": {
-          label: "DEC 2018 HASH-WAR BOTTOM ($3.2k)",
-          price: 3210,
-          ath: 19783,
-          daysSinceAth: 363,
-          dma200: 5620,
-          realizedPrice: 4650,
-          rsi14: 21.5,
-          mvrv: -0.42,
-          realizedRatio: 0.69,
-          puell: 0.31,
-          supplyProfit: 41,
-          fng: 10
-        },
-        "2015": {
-          label: "JAN 2015 MT. GOX FLOOR ($170)",
-          price: 172,
-          ath: 1150,
-          daysSinceAth: 410,
-          dma200: 365,
-          realizedPrice: 285,
-          rsi14: 19.2,
-          mvrv: -0.55,
-          realizedRatio: 0.60,
-          puell: 0.28,
-          supplyProfit: 38,
-          fng: 9
-        }
-      };
-
-      let appState = {
-        activePreset: "current",
-        price: DEC_2026_BASELINE.price,
-        ath: DEC_2026_BASELINE.ath,
-        daysSinceAth: Math.round((DEC_2026_BASELINE.currentDate - DEC_2026_BASELINE.athDate) / (1000 * 60 * 60 * 24)),
-        dma200: DEC_2026_BASELINE.dma200,
-        realizedPrice: DEC_2026_BASELINE.realizedPrice,
-        rsi14: DEC_2026_BASELINE.rsi14,
-        mvrv: DEC_2026_BASELINE.mvrv,
-        realizedRatio: DEC_2026_BASELINE.realizedRatio,
-        puell: DEC_2026_BASELINE.puell,
-        supplyProfit: DEC_2026_BASELINE.supplyProfit,
-        fng: DEC_2026_BASELINE.fng,
-        portfolioUsd: 5000,
-        history: []
-      };
-
-      // ==========================================
-      // 2. SYNTHETIC 365-DAY CURVE GENERATOR (FALLBACK & PRESETS)
-      // ==========================================
-      function generateSyntheticSeries(currentPrice, athPrice, dma200End, realizedEnd) {
-        const points = 90; // ~4-day intervals across 365 days
-        const series = [];
-        const startPrice = athPrice * 0.92; // Shortly after peak
-        for (let i = 0; i < points; i++) {
-          const t = i / (points - 1);
-          // Exponential decay + realistic volatility waves
-          const baseCurve = startPrice * Math.pow(currentPrice / startPrice, Math.pow(t, 0.85));
-          const wave = Math.sin(t * Math.PI * 5) * (baseCurve * 0.065) * (1 - t * 0.6);
-          const p = i === points - 1 ? currentPrice : Math.max(currentPrice * 0.88, baseCurve + wave);
-
-          const dma = (athPrice * 0.88) * Math.pow(dma200End / (athPrice * 0.88), Math.pow(t, 0.9));
-          const realized = (athPrice * 0.56) * Math.pow(realizedEnd / (athPrice * 0.56), Math.pow(t, 0.8));
-
-          const d = new Date(Date.now() - (points - 1 - i) * 4 * 24 * 60 * 60 * 1000);
-          series.push({
-            date: d.toLocaleDateString("en-US", { month: "short", day: "numeric" }),
-            price: p,
-            dma200: dma,
-            realized: realized
-          });
-        }
-        return series;
-      }
-
-      // ==========================================
-      // 3. TECHNICAL INDICATORS & CONFLUENCE SCORING
-      // ==========================================
-      function computeRSI14(prices) {
-        if (!prices || prices.length < 15) return 28.4;
-        let gains = 0;
-        let losses = 0;
-        for (let i = prices.length - 14; i < prices.length; i++) {
-          const diff = prices[i] - prices[i - 1];
-          if (diff >= 0) gains += diff;
-          else losses -= diff;
-        }
-        const avgGain = gains / 14;
-        const avgLoss = losses / 14;
-        if (avgLoss === 0) return 100;
-        const rs = avgGain / avgLoss;
-        return 100 - 100 / (1 + rs);
-      }
-
-      function clamp(val, min, max) {
-        return Math.max(min, Math.min(max, val));
-      }
-
-      function calculateConfluence() {
-        const drawdownPct = ((appState.ath - appState.price) / appState.ath) * 100;
-        const mayer = appState.price / appState.dma200;
-
-        // Individual Indicator Scores (0 - 100)
-        // 1. Drawdown: 50% = 20pts, 77% = 85pts, 85%+ = 100pts
-        const sDrawdown = clamp(((drawdownPct - 45) / (82 - 45)) * 100, 0, 100);
-
-        // 2. Mayer Multiple: 1.2 = 0pts, 0.75 = 75pts, <= 0.55 = 100pts
-        const sMayer = clamp(((1.2 - mayer) / (1.2 - 0.55)) * 100, 0, 100);
-
-        // 3. RSI-14: 50 = 0pts, 30 = 75pts, <= 20 = 100pts
-        const sRsi = clamp(((50 - appState.rsi14) / (50 - 20)) * 100, 0, 100);
-
-        // 4. Cycle Timeline: 200d = 20pts, 380d-430d = 95-100pts
-        const sTimeline = clamp(((appState.daysSinceAth - 180) / (415 - 180)) * 100, 0, 100);
-
-        // 5. MVRV Z-Score: +1.0 = 0pts, 0.0 = 80pts, <= -0.35 = 100pts
-        const sMvrv = clamp(((1.0 - appState.mvrv) / (1.0 - (-0.35))) * 100, 0, 100);
-
-        // 6. Spot/Realized Ratio: 1.15 = 0pts, 0.85 = 75pts, <= 0.65 = 100pts
-        const sRealized = clamp(((1.15 - appState.realizedRatio) / (1.15 - 0.65)) * 100, 0, 100);
-
-        // 7. Puell Multiple: 0.95 = 0pts, 0.50 = 80pts, <= 0.32 = 100pts
-        const sPuell = clamp(((0.95 - appState.puell) / (0.95 - 0.32)) * 100, 0, 100);
-
-        // 8. % Supply in Profit: 75% = 0pts, 50% = 75pts, <= 40% = 100pts
-        const sSupply = clamp(((75 - appState.supplyProfit) / (75 - 40)) * 100, 0, 100);
-
-        // 9. Fear & Greed: 45 = 0pts, 15 = 80pts, <= 10 = 100pts
-        const sFng = clamp(((45 - appState.fng) / (45 - 10)) * 100, 0, 100);
-
-        // Category Sub-Scores
-        const priceSub = Math.round(sDrawdown * 0.35 + sMayer * 0.30 + sRsi * 0.20 + sTimeline * 0.15);
-        const onchainSub = Math.round(sMvrv * 0.35 + sRealized * 0.25 + sPuell * 0.20 + sSupply * 0.20);
-        const sentimentSub = Math.round(sFng);
-
-        // Weighted Composite Score
-        const composite = Math.round(priceSub * 0.40 + onchainSub * 0.45 + sentimentSub * 0.15);
-
-        // Count Hard Bottom Triggers Hit (out of 8 core signals)
-        let triggeredCount = 0;
-        if (drawdownPct >= 75) triggeredCount++;
-        if (mayer <= 0.75) triggeredCount++;
-        if (appState.rsi14 <= 30) triggeredCount++;
-        if (appState.daysSinceAth >= 365) triggeredCount++;
-        if (appState.mvrv <= 0.0) triggeredCount++;
-        if (appState.realizedRatio <= 0.85) triggeredCount++;
-        if (appState.puell <= 0.50) triggeredCount++;
-        if (appState.supplyProfit < 50 && appState.fng <= 18) triggeredCount++;
-
-        return {
-          composite,
-          priceSub,
-          onchainSub,
-          sentimentSub,
-          triggeredCount,
-          drawdownPct,
-          mayer,
-          sDrawdown,
-          sMayer,
-          sRsi,
-          sTimeline
-        };
-      }
-
-      // ==========================================
-      // 4. LIVE DATA FETCH (COINGECKO + FEAR & GREED) + 60s AUTO-POLL
-      // ==========================================
-      function formatSyncTime() {
-        return new Date().toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-      }
-
-      async function fetchFearAndGreed() {
-        try {
-          const controller = new AbortController();
-          const timeoutId = setTimeout(() => controller.abort(), 4500);
-          const res = await fetch("https://api.alternative.me/fng/?limit=1", { signal: controller.signal });
-          clearTimeout(timeoutId);
-          if (!res.ok) return null;
-          const json = await res.json();
-          const val = parseInt(json?.data?.[0]?.value, 10);
-          return Number.isFinite(val) ? val : null;
-        } catch (err) {
-          return null;
-        }
-      }
-
-      async function fetchLiveMarketData() {
-        const dot = document.getElementById("feed-dot");
-        const statusText = document.getElementById("feed-status-text");
-        dot.className = "w-2 h-2 rounded-full bg-amber-400 animate-pulse";
-        statusText.textContent = "SYNCING LIVE FEEDS...";
-
-        const fngPromise = fetchFearAndGreed();
-
-        try {
-          const controller = new AbortController();
-          const timeoutId = setTimeout(() => controller.abort(), 5500);
-
-          const res = await fetch(
-            "https://api.coingecko.com/api/v3/coins/bitcoin/market_chart?vs_currency=usd&days=365&interval=daily",
-            { signal: controller.signal }
-          );
-          clearTimeout(timeoutId);
-
-          if (!res.ok) throw new Error("API rate limited or unavailable");
-          const data = await res.json();
-          if (!data.prices || data.prices.length < 200) throw new Error("Insufficient historical series");
-
-          const rawPrices = data.prices.map((p) => p[1]);
-          const latestPrice = rawPrices[rawPrices.length - 1];
-
-          // Calculate 200-Day SMA
-          const last200 = rawPrices.slice(-200);
-          const dma200 = last200.reduce((acc, v) => acc + v, 0) / last200.length;
-
-          // Calculate RSI-14
-          const rsi14 = computeRSI14(rawPrices);
-
-          // Sample ~90 points for clean chart rendering
-          const step = Math.max(1, Math.floor(data.prices.length / 90));
-          const chartSeries = [];
-          for (let i = 0; i < data.prices.length; i += step) {
-            const slice200 = rawPrices.slice(Math.max(0, i - 199), i + 1);
-            const localDma = slice200.reduce((a, b) => a + b, 0) / slice200.length;
-            const d = new Date(data.prices[i][0]);
-            chartSeries.push({
-              date: d.toLocaleDateString("en-US", { month: "short", day: "numeric" }),
-              price: data.prices[i][1],
-              dma200: localDma,
-              realized: DEC_2026_BASELINE.realizedPrice
-            });
-          }
-
-          DEC_2026_BASELINE.price = Math.round(latestPrice);
-          DEC_2026_BASELINE.dma200 = Math.round(dma200);
-          DEC_2026_BASELINE.rsi14 = Number(rsi14.toFixed(1));
-          DEC_2026_BASELINE.realizedRatio = Number((latestPrice / DEC_2026_BASELINE.realizedPrice).toFixed(2));
-          DEC_2026_BASELINE.history = chartSeries;
-
-          dot.className = "w-2 h-2 rounded-full bg-emerald-400";
-          statusText.textContent = `LIVE · ${formatSyncTime()}`;
-        } catch (err) {
-          // Graceful fallback to December 2026 Baseline
-          DEC_2026_BASELINE.history = generateSyntheticSeries(
-            DEC_2026_BASELINE.price,
-            DEC_2026_BASELINE.ath,
-            DEC_2026_BASELINE.dma200,
-            DEC_2026_BASELINE.realizedPrice
-          );
-          dot.className = "w-2 h-2 rounded-full bg-cyan-400";
-          statusText.textContent = "DEC 2026 BASELINE MODEL";
-        }
-
-        const liveFng = await fngPromise;
-        if (liveFng !== null) {
-          DEC_2026_BASELINE.fng = liveFng;
-        }
-
-        PRESETS.current = {
-          label: DEC_2026_BASELINE.label,
-          price: DEC_2026_BASELINE.price,
-          ath: DEC_2026_BASELINE.ath,
-          daysSinceAth: Math.round((new Date() - DEC_2026_BASELINE.athDate) / (1000 * 60 * 60 * 24)),
-          dma200: DEC_2026_BASELINE.dma200,
-          realizedPrice: DEC_2026_BASELINE.realizedPrice,
-          rsi14: DEC_2026_BASELINE.rsi14,
-          mvrv: DEC_2026_BASELINE.mvrv,
-          realizedRatio: DEC_2026_BASELINE.realizedRatio,
-          puell: DEC_2026_BASELINE.puell,
-          supplyProfit: DEC_2026_BASELINE.supplyProfit,
-          fng: DEC_2026_BASELINE.fng,
-          history: DEC_2026_BASELINE.history
-        };
-
-        applyPreset("current");
-      }
-
-      async function pollLivePriceAndFng() {
-        // Only auto-update when viewing the live "current" preset
-        if (appState.activePreset !== "current") return;
-
-        const dot = document.getElementById("feed-dot");
-        const statusText = document.getElementById("feed-status-text");
-
-        try {
-          const controller = new AbortController();
-          const timeoutId = setTimeout(() => controller.abort(), 5000);
-          const [priceRes, liveFng] = await Promise.all([
-            fetch("https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd", { signal: controller.signal }),
-            fetchFearAndGreed()
-          ]);
-          clearTimeout(timeoutId);
-
-          if (priceRes.ok) {
-            const pData = await priceRes.json();
-            const spot = pData?.bitcoin?.usd;
-            if (spot) {
-              const rounded = Math.round(spot);
-              DEC_2026_BASELINE.price = rounded;
-              DEC_2026_BASELINE.realizedRatio = Number((rounded / DEC_2026_BASELINE.realizedPrice).toFixed(2));
-              appState.price = rounded;
-              if (PRESETS.current) PRESETS.current.price = rounded;
-              if (appState.history.length > 0) {
-                appState.history[appState.history.length - 1].price = rounded;
-              }
-              dot.className = "w-2 h-2 rounded-full bg-emerald-400";
-              statusText.textContent = `LIVE · ${formatSyncTime()}`;
-            }
-          }
-
-          if (liveFng !== null) {
-            DEC_2026_BASELINE.fng = liveFng;
-            if (PRESETS.current) PRESETS.current.fng = liveFng;
-            appState.fng = liveFng;
-            document.getElementById("slider-fng").value = liveFng;
-          }
-
-          updateUI();
-        } catch (err) {
-          // Silent retry on next 60s tick
-        }
-      }
-
-      // ==========================================
-      // 5. PRESET & SLIDER HANDLERS
-      // ==========================================
-      function applyPreset(key) {
-        const p = PRESETS[key];
-        if (!p) return;
-
-        appState.activePreset = key;
-        appState.price = p.price;
-        appState.ath = p.ath;
-        appState.daysSinceAth = p.daysSinceAth;
-        appState.dma200 = p.dma200;
-        appState.realizedPrice = p.realizedPrice;
-        appState.rsi14 = p.rsi14;
-        appState.mvrv = p.mvrv;
-        appState.realizedRatio = p.realizedRatio;
-        appState.puell = p.puell;
-        appState.supplyProfit = p.supplyProfit;
-        appState.fng = p.fng;
-        appState.history = p.history || generateSyntheticSeries(p.price, p.ath, p.dma200, p.realizedPrice);
-
-        // Update preset button active styling
-        document.querySelectorAll(".preset-btn").forEach((btn) => {
-          if (btn.dataset.preset === key) {
-            btn.className = "preset-btn px-3 py-1.5 rounded-lg text-xs font-mono font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/50 transition cursor-pointer";
-          } else {
-            btn.className = "preset-btn px-3 py-1.5 rounded-lg text-xs font-mono font-medium bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 transition cursor-pointer";
-          }
-        });
-
-        document.getElementById("active-preset-label").textContent = p.label;
-
-        // Sync Sliders
-        document.getElementById("slider-mvrv").value = appState.mvrv;
-        document.getElementById("slider-realized").value = appState.realizedRatio;
-        document.getElementById("slider-puell").value = appState.puell;
-        document.getElementById("slider-supply").value = appState.supplyProfit;
-        document.getElementById("slider-fng").value = appState.fng;
-
-        updateUI();
-      }
-
-      // ==========================================
-      // 6. UI RENDERING & CALCULATOR LOGIC
-      // ==========================================
-      function formatCurrency(num) {
-        return "$" + Number(num).toLocaleString("en-US", { maximumFractionDigits: num < 1000 ? 0 : 0 });
-      }
-
-      function updateUI() {
-        const res = calculateConfluence();
-
-        // 1. Update Gauge Arc (Total length = 329.87)
-        const maxLen = 329.87;
-        const offset = maxLen - (res.composite / 100) * maxLen;
-        document.getElementById("gauge-arc").style.strokeDashoffset = offset.toFixed(2);
-        document.getElementById("confluence-score").textContent = res.composite;
-        document.getElementById("signal-count-badge").textContent = `${res.triggeredCount} / 8 Signals Triggered`;
-
-        // Subscores
-        document.getElementById("subscore-price").textContent = `${res.priceSub}%`;
-        document.getElementById("subscore-onchain").textContent = `${res.onchainSub}%`;
-        document.getElementById("subscore-sentiment").textContent = `${res.sentimentSub}%`;
-
-        // Regime Classification
-        const regimeBox = document.getElementById("regime-box");
-        const regimeTitle = document.getElementById("regime-title");
-        const regimeDesc = document.getElementById("regime-desc");
-        const signalBadge = document.getElementById("signal-count-badge");
-
-        let deployPct = 10;
-        let activeTierId = "tier-1";
-
-        if (res.composite >= 85) {
-          regimeBox.className = "mt-2 p-3.5 rounded-xl bg-emerald-500/15 border border-emerald-500/50 text-center transition-colors";
-          regimeTitle.className = "text-base sm:text-lg font-bold text-emerald-400";
-          regimeTitle.textContent = "Generational Floor Confluence (All-In Signal)";
-          regimeDesc.textContent = "Extreme multi-factor capitulation across price, MVRV, miner stress, and sentiment. Historically aligns within days/weeks of exact cycle lows.";
-          signalBadge.className = "px-2.5 py-0.5 rounded-full text-xs font-mono font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40";
-          deployPct = 95;
-          activeTierId = "tier-4";
-        } else if (res.composite >= 75) {
-          regimeBox.className = "mt-2 p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/35 text-center transition-colors";
-          regimeTitle.className = "text-base sm:text-lg font-bold text-emerald-300";
-          regimeTitle.textContent = "Deep Capitulation Zone";
-          regimeDesc.textContent = "Majority of holders and miners are underwater. High asymmetric reward-to-risk for aggressive multi-tranche deployment.";
-          signalBadge.className = "px-2.5 py-0.5 rounded-full text-xs font-mono font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30";
-          deployPct = 60;
-          activeTierId = "tier-3";
-        } else if (res.composite >= 55) {
-          regimeBox.className = "mt-2 p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-center transition-colors";
-          regimeTitle.className = "text-base sm:text-lg font-bold text-amber-400";
-          regimeTitle.textContent = "Value Accumulation Zone";
-          regimeDesc.textContent = "Price trades below 200-DMA & Realized Price, but final flush risk toward -77% drawdown remains. Deploy staged tranches while holding equity buffer.";
-          signalBadge.className = "px-2.5 py-0.5 rounded-full text-xs font-mono font-semibold bg-amber-500/10 text-amber-400 border border-amber-500/30";
-          deployPct = 30;
-          activeTierId = "tier-2";
-        } else {
-          regimeBox.className = "mt-2 p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-center transition-colors";
-          regimeTitle.className = "text-base sm:text-lg font-bold text-rose-400";
-          regimeTitle.textContent = "Early Bear / Mid-Cycle Correction";
-          regimeDesc.textContent = "Insufficient capitulation across on-chain cost basis and sentiment. Preserve stock portfolio and hold dry powder for deeper washout.";
-          signalBadge.className = "px-2.5 py-0.5 rounded-full text-xs font-mono font-semibold bg-rose-500/10 text-rose-400 border border-rose-500/30";
-          deployPct = 10;
-          activeTierId = "tier-1";
-        }
-
-        // 2. Update Hero & Structural Floor Strip
-        document.getElementById("hero-price").textContent = formatCurrency(appState.price);
-        document.getElementById("hero-drawdown").textContent = `-${res.drawdownPct.toFixed(1)}% from ${formatCurrency(appState.ath)} ATH`;
-        document.getElementById("stat-ath").textContent = formatCurrency(appState.ath);
-        document.getElementById("stat-realized").textContent = formatCurrency(Math.round(appState.price / appState.realizedRatio));
-        document.getElementById("stat-floor77").textContent = formatCurrency(Math.round(appState.ath * 0.23));
-        document.getElementById("stat-floor84").textContent = formatCurrency(Math.round(appState.ath * 0.16));
-
-        // 3. Update 4 Price Telemetry Cards
-        document.getElementById("metric-drawdown").textContent = `-${res.drawdownPct.toFixed(1)}%`;
-        document.getElementById("bar-drawdown").style.width = `${Math.round(res.sDrawdown)}%`;
-        setCardBadge("badge-drawdown", res.drawdownPct >= 75, res.drawdownPct >= 62, "FLOOR HIT", "APPROACHING", "EARLY");
-
-        document.getElementById("metric-mayer").textContent = `${res.mayer.toFixed(2)}x`;
-        document.getElementById("metric-200dma").textContent = `200-DMA: ${formatCurrency(appState.dma200)} (Target < 0.75)`;
-        document.getElementById("bar-mayer").style.width = `${Math.round(res.sMayer)}%`;
-        setCardBadge("badge-mayer", res.mayer <= 0.75, res.mayer <= 0.90, "BOTTOM ZONE", "BELOW 200D", "ABOVE 200D");
-
-        document.getElementById("metric-rsi").textContent = appState.rsi14.toFixed(1);
-        document.getElementById("bar-rsi").style.width = `${Math.round(res.sRsi)}%`;
-        setCardBadge("badge-rsi", appState.rsi14 <= 30, appState.rsi14 <= 38, "OVERSOLD", "WEAKENING", "NEUTRAL");
-
-        document.getElementById("metric-days").textContent = `${appState.daysSinceAth} Days`;
-        document.getElementById("bar-timeline").style.width = `${Math.round(res.sTimeline)}%`;
-        setCardBadge("badge-timeline", appState.daysSinceAth >= 365, appState.daysSinceAth >= 280, "IN WINDOW", "LATE BEAR", "EARLY");
-
-        // 4. Update Slider Readouts & Status Badges
-        document.getElementById("val-mvrv").textContent = appState.mvrv.toFixed(2);
-        setSliderStatus("val-mvrv", "status-mvrv", appState.mvrv <= 0.0, appState.mvrv <= 0.30, "TRIGGERED", "NEAR", "ELEVATED");
-
-        document.getElementById("val-realized").textContent = `${appState.realizedRatio.toFixed(2)}x`;
-        setSliderStatus("val-realized", "status-realized", appState.realizedRatio <= 0.85, appState.realizedRatio <= 1.0, "TRIGGERED", "UNDERWATER", "ABOVE COST");
-
-        document.getElementById("val-puell").textContent = appState.puell.toFixed(2);
-        setSliderStatus("val-puell", "status-puell", appState.puell <= 0.50, appState.puell <= 0.65, "TRIGGERED", "NEAR", "HEALTHY");
-
-        document.getElementById("val-supply").textContent = `${appState.supplyProfit}%`;
-        setSliderStatus("val-supply", "status-supply", appState.supplyProfit < 50, appState.supplyProfit <= 58, "TRIGGERED", "NEAR", "HIGH PROFIT");
-
-        document.getElementById("val-fng").textContent = appState.fng;
-        setSliderStatus("val-fng", "status-fng", appState.fng <= 15, appState.fng <= 25, "CAPITULATION", "FEAR", "NEUTRAL/GREED");
-
-        // 5. Update $5,000 Capital Deployment Trigger Calculator
-        const capital = Math.max(0, Number(appState.portfolioUsd) || 0);
-        const deployUsd = Math.round(capital * (deployPct / 100));
-        const keepUsd = Math.max(0, capital - deployUsd);
-        const btcQty = appState.price > 0 ? deployUsd / appState.price : 0;
-
-        document.getElementById("deploy-pct-badge").textContent = `${deployPct}% TRANCHE`;
-        document.getElementById("deploy-btc-usd").textContent = formatCurrency(deployUsd);
-        document.getElementById("deploy-btc-qty").textContent = `≈ ${btcQty.toFixed(4)} BTC`;
-        document.getElementById("keep-stocks-usd").textContent = formatCurrency(keepUsd);
-        document.getElementById("keep-stocks-pct").textContent = `${100 - deployPct}% Equity Buffer`;
-
-        document.getElementById("split-bar-btc").style.width = `${deployPct}%`;
-        document.getElementById("split-bar-stocks").style.width = `${100 - deployPct}%`;
-
-        // Highlight Active Ladder Row
-        ["tier-1", "tier-2", "tier-3", "tier-4"].forEach((id) => {
-          const el = document.getElementById(id);
-          if (id === activeTierId) {
-            el.className = "flex items-center justify-between p-2.5 rounded-lg bg-emerald-500/15 border border-emerald-500/50 text-emerald-300 font-semibold transition-all";
-          } else {
-            el.className = "flex items-center justify-between p-2.5 rounded-lg bg-slate-900/50 border border-slate-800 text-slate-400 transition-all";
-          }
-        });
-
-        // 6. Redraw Chart
-        drawCycleChart();
-      }
-
-      function setCardBadge(id, isGreen, isAmber, greenText, amberText, redText) {
-        const el = document.getElementById(id);
-        if (isGreen) {
-          el.className = "px-2 py-0.5 rounded text-[10px] font-mono font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30";
-          el.textContent = greenText;
-        } else if (isAmber) {
-          el.className = "px-2 py-0.5 rounded text-[10px] font-mono font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30";
-          el.textContent = amberText;
-        } else {
-          el.className = "px-2 py-0.5 rounded text-[10px] font-mono font-semibold bg-rose-500/15 text-rose-400 border border-rose-500/30";
-          el.textContent = redText;
-        }
-      }
-
-      function setSliderStatus(valId, badgeId, isGreen, isAmber, greenText, amberText, redText) {
-        const valEl = document.getElementById(valId);
-        const badgeEl = document.getElementById(badgeId);
-        if (isGreen) {
-          valEl.className = "text-xs font-mono font-bold text-emerald-400";
-          badgeEl.className = "px-1.5 py-0.5 rounded text-[10px] font-mono bg-emerald-500/15 text-emerald-400";
-          badgeEl.textContent = greenText;
-        } else if (isAmber) {
-          valEl.className = "text-xs font-mono font-bold text-amber-400";
-          badgeEl.className = "px-1.5 py-0.5 rounded text-[10px] font-mono bg-amber-500/15 text-amber-400";
-          badgeEl.textContent = amberText;
-        } else {
-          valEl.className = "text-xs font-mono font-bold text-rose-400";
-          badgeEl.className = "px-1.5 py-0.5 rounded text-[10px] font-mono bg-rose-500/15 text-rose-400";
-          badgeEl.textContent = redText;
-        }
-      }
-
-      // ==========================================
-      // 7. RESPONSIVE INTERACTIVE CANVAS CHART
-      // ==========================================
-      let chartCoords = [];
-
-      function drawCycleChart() {
-        const canvas = document.getElementById("cycleChart");
-        const container = canvas.parentElement;
-        const dpr = window.devicePixelRatio || 1;
-        const rect = container.getBoundingClientRect();
-
-        canvas.width = rect.width * dpr;
-        canvas.height = rect.height * dpr;
-
-        const ctx = canvas.getContext("2d");
-        ctx.scale(dpr, dpr);
-
-        const w = rect.width;
-        const h = rect.height;
-        const padLeft = 54;
-        const padRight = 18;
-        const padTop = 18;
-        const padBottom = 26;
-        const plotW = w - padLeft - padRight;
-        const plotH = h - padTop - padBottom;
-
-        ctx.clearRect(0, 0, w, h);
-
-        const series = appState.history;
-        if (!series || series.length === 0) return;
-
-        // Calculate dynamic realized price curve scaled to user's slider
-        const currentRealized = appState.price / appState.realizedRatio;
-        const floor77 = appState.ath * 0.23;
-        const floor85 = appState.ath * 0.15;
-
-        const allVals = [
-          ...series.map((d) => d.price),
-          ...series.map((d) => d.dma200),
-          currentRealized,
-          floor77,
-          floor85
-        ];
-        const minVal = Math.min(...allVals) * 0.90;
-        const maxVal = Math.max(...allVals) * 1.05;
-
-        const yScale = (val) => padTop + plotH - ((val - minVal) / (maxVal - minVal)) * plotH;
-        const xScale = (idx) => padLeft + (idx / (series.length - 1)) * plotW;
-
-        // 1. Draw Historical Capitulation Band (-77% to -85% from ATH)
-        const y77 = yScale(floor77);
-        const y85 = yScale(floor85);
-        ctx.fillStyle = "rgba(16, 185, 129, 0.10)";
-        ctx.fillRect(padLeft, y77, plotW, Math.max(4, y85 - y77));
-
-        ctx.strokeStyle = "rgba(16, 185, 129, 0.35)";
-        ctx.setLineDash([4, 4]);
-        ctx.beginPath();
-        ctx.moveTo(padLeft, y77);
-        ctx.lineTo(padLeft + plotW, y77);
-        ctx.stroke();
-        ctx.setLineDash([]);
-
-        // Label Floor Zone
-        ctx.fillStyle = "#34d399";
-        ctx.font = "10px JetBrains Mono";
-        ctx.fillText("HIST. FLOOR ZONE (-77% to -85%)", padLeft + 8, Math.min(padTop + plotH - 6, y77 - 5));
-
-        // 2. Horizontal Grid Lines & Y-Axis Labels
-        ctx.strokeStyle = "rgba(30, 41, 59, 0.7)";
-        ctx.lineWidth = 1;
-        ctx.fillStyle = "#64748b";
-        ctx.font = "10px JetBrains Mono";
-        ctx.textAlign = "right";
-
-        const gridSteps = 4;
-        for (let i = 0; i <= gridSteps; i++) {
-          const val = minVal + ((maxVal - minVal) / gridSteps) * i;
-          const y = yScale(val);
-          ctx.beginPath();
-          ctx.moveTo(padLeft, y);
-          ctx.lineTo(padLeft + plotW, y);
-          ctx.stroke();
-          ctx.fillText(formatCurrency(Math.round(val)), padLeft - 6, y + 3);
-        }
-
-        // 3. Draw Realized Price Reference Line
-        const yReal = yScale(currentRealized);
-        ctx.strokeStyle = "rgba(34, 211, 238, 0.65)";
-        ctx.setLineDash([5, 3]);
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.moveTo(padLeft, yReal);
-        ctx.lineTo(padLeft + plotW, yReal);
-        ctx.stroke();
-        ctx.setLineDash([]);
-
-        // 4. Draw 200-DMA Curve
-        ctx.strokeStyle = "#f59e0b";
-        ctx.lineWidth = 1.8;
-        ctx.beginPath();
-        series.forEach((pt, idx) => {
-          const x = xScale(idx);
-          const y = yScale(pt.dma200);
-          if (idx === 0) ctx.moveTo(x, y);
-          else ctx.lineTo(x, y);
-        });
-        ctx.stroke();
-
-        // 5. Draw BTC Spot Price Line + Gradient Fill
-        const grad = ctx.createLinearGradient(0, padTop, 0, padTop + plotH);
-        grad.addColorStop(0, "rgba(255, 255, 255, 0.16)");
-        grad.addColorStop(1, "rgba(255, 255, 255, 0.0)");
-
-        ctx.beginPath();
-        series.forEach((pt, idx) => {
-          const x = xScale(idx);
-          const y = yScale(pt.price);
-          if (idx === 0) ctx.moveTo(x, y);
-          else ctx.lineTo(x, y);
-        });
-        ctx.lineTo(xScale(series.length - 1), padTop + plotH);
-        ctx.lineTo(xScale(0), padTop + plotH);
-        ctx.closePath();
-        ctx.fillStyle = grad;
-        ctx.fill();
-
-        ctx.strokeStyle = "#ffffff";
-        ctx.lineWidth = 2.2;
-        ctx.beginPath();
-        chartCoords = [];
-        series.forEach((pt, idx) => {
-          const x = xScale(idx);
-          const y = yScale(pt.price);
-          chartCoords.push({ x, y, pt, currentRealized });
-          if (idx === 0) ctx.moveTo(x, y);
-          else ctx.lineTo(x, y);
-        });
-        ctx.stroke();
-
-        // Highlight Current Spot Beacon
-        const last = chartCoords[chartCoords.length - 1];
-        if (last) {
-          ctx.fillStyle = "rgba(16, 185, 129, 0.25)";
-          ctx.beginPath();
-          ctx.arc(last.x, last.y, 8, 0, Math.PI * 2);
-          ctx.fill();
-
-          ctx.fillStyle = "#10b981";
-          ctx.beginPath();
-          ctx.arc(last.x, last.y, 4, 0, Math.PI * 2);
-          ctx.fill();
-        }
-
-        // X-Axis Date Labels
-        ctx.fillStyle = "#64748b";
-        ctx.textAlign = "center";
-        const labelIndices = [0, Math.floor(series.length * 0.33), Math.floor(series.length * 0.66), series.length - 1];
-        labelIndices.forEach((idx) => {
-          if (series[idx]) {
-            ctx.fillText(series[idx].date, xScale(idx), h - 8);
-          }
-        });
-      }
-
-      // Interactive Hover / Touch Tooltip on Canvas
-      const chartCanvas = document.getElementById("cycleChart");
-      const tooltip = document.getElementById("chart-tooltip");
-
-      function handlePointer(clientX) {
-        if (!chartCoords.length) return;
-        const rect = chartCanvas.getBoundingClientRect();
-        const relX = clientX - rect.left;
-        let closest = chartCoords[0];
-        let minDist = Math.abs(relX - closest.x);
-
-        for (let i = 1; i < chartCoords.length; i++) {
-          const d = Math.abs(relX - chartCoords[i].x);
-          if (d < minDist) {
-            minDist = d;
-            closest = chartCoords[i];
-          }
-        }
-
-        tooltip.classList.remove("hidden");
-        tooltip.innerHTML = `
-          <div class="text-slate-400">${closest.pt.date}</div>
-          <div class="text-white font-bold">BTC: ${formatCurrency(Math.round(closest.pt.price))}</div>
-          <div class="text-amber-400">200D: ${formatCurrency(Math.round(closest.pt.dma200))}</div>
-          <div class="text-cyan-400">Realized: ${formatCurrency(Math.round(closest.currentRealized))}</div>
-        `;
-        const leftPos = Math.min(rect.width - 145, Math.max(10, closest.x - 60));
-        tooltip.style.left = `${leftPos}px`;
-        tooltip.style.top = `12px`;
-      }
-
-      chartCanvas.addEventListener("mousemove", (e) => handlePointer(e.clientX));
-      chartCanvas.addEventListener("touchmove", (e) => {
-        if (e.touches[0]) handlePointer(e.touches[0].clientX);
-      }, { passive: true });
-      chartCanvas.addEventListener("mouseleave", () => tooltip.classList.add("hidden"));
-      chartCanvas.addEventListener("touchend", () => tooltip.classList.add("hidden"));
-
-      // ==========================================
-      // 8. EVENT LISTENERS & INITIALIZATION
-      // ==========================================
-      document.querySelectorAll(".preset-btn").forEach((btn) => {
-        btn.addEventListener("click", () => applyPreset(btn.dataset.preset));
-      });
-
-      document.getElementById("slider-mvrv").addEventListener("input", (e) => {
-        appState.mvrv = parseFloat(e.target.value);
-        updateUI();
-      });
-      document.getElementById("slider-realized").addEventListener("input", (e) => {
-        appState.realizedRatio = parseFloat(e.target.value);
-        updateUI();
-      });
-      document.getElementById("slider-puell").addEventListener("input", (e) => {
-        appState.puell = parseFloat(e.target.value);
-        updateUI();
-      });
-      document.getElementById("slider-supply").addEventListener("input", (e) => {
-        appState.supplyProfit = parseInt(e.target.value, 10);
-        updateUI();
-      });
-      document.getElementById("slider-fng").addEventListener("input", (e) => {
-        appState.fng = parseInt(e.target.value, 10);
-        updateUI();
-      });
-
-      document.getElementById("portfolio-input").addEventListener("input", (e) => {
-        appState.portfolioUsd = parseFloat(e.target.value) || 0;
-        updateUI();
-      });
-
-      document.getElementById("reset-sliders-btn").addEventListener("click", () => applyPreset("current"));
-      document.getElementById("refresh-data-btn").addEventListener("click", fetchLiveMarketData);
-
-      window.addEventListener("resize", drawCycleChart);
-
-      window.onload = function () {
-        fetchLiveMarketData();
-        setInterval(pollLivePriceAndFng, 60000);
-      };
-    })();
-  </script>
+<body>
+<div class="wrap">
+<header>
+  <div><h1>BTC Bottom Radar</h1><div class="price" id="price">...</div><div class="sub" id="pricesub"></div></div>
+  <div class="sub" style="text-align:right"><span class="dot" id="dot"></span><span id="status">loading</span><br><span id="clock"></span></div>
+</header>
+
+<div class="card" id="scorecard">
+  <div class="score">
+    <div class="ring"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.9" fill="none" stroke="#223049" stroke-width="3.2"/><circle id="arc" cx="18" cy="18" r="15.9" fill="none" stroke="#34d399" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="0 100"/></svg><b id="score">--</b></div>
+    <div><div class="lvl" id="lvl">Loading</div><div class="note" id="lvlnote"></div></div>
+  </div>
+  <div class="scale" id="scale"></div>
+  <div class="note" style="margin-top:10px" id="read"></div>
+</div>
+
+<div class="grid" id="watch"></div>
+
+<div class="card"><h2>Price vs on-chain floors (18 months)</h2><canvas id="chart"></canvas>
+  <div class="legend"><span><i style="background:#e6edf6"></i>Price</span><span><i style="background:#fbbf24"></i>Realized price</span><span><i style="background:#a78bfa"></i>200-week average</span></div></div>
+
+<div class="card"><h2>The signals</h2><div id="sigs"></div></div>
+
+<div class="card"><h2>Staged-buy plan (you decide, nothing is automatic)</h2>
+  <div class="sub" style="margin-bottom:8px">Amount to deploy over the whole bottoming process: $ <input id="amt" type="number" inputmode="decimal" min="0" step="100"></div>
+  <table><thead><tr><th>Score</th><th>Share of your amount</th><th>Dollars</th></tr></thead><tbody id="plan"></tbody></table>
+  <div class="why" style="margin-top:8px">Shares are cumulative. This is a way to split buys, not a prediction. The tool only shows data. It never touches your money.</div></div>
+
+<div class="card"><h2>What the score can and can't tell you</h2>
+  <div class="why">A high score means price is in the zone where past cycle lows happened. It does not say the low is in. Every past bottom also looked like "extreme" for weeks first. The real low only shows up afterward, so the page tracks the lowest price of this cycle and how far price has bounced off it. Backtest: the same formula scored 99 on Dec 2018, 96 on Nov 2022, and 0 at the 2017, 2021 and 2025 tops.</div></div>
+
+<footer id="foot"></footer>
+</div>
+
+<script type="module">
+import { snapshot, fetchSpot, levelOf, LEVELS, WEIGHTS } from "./signals.mjs";
+
+const $ = (id) => document.getElementById(id);
+const usd = (n) => "$" + Math.round(n).toLocaleString("en-US");
+const pct = (x) => (x >= 0 ? "+" : "") + (x * 100).toFixed(1) + "%";
+const COLORS = { 1: "#64748b", 2: "#60a5fa", 3: "#fbbf24", 4: "#34d399", 5: "#10b981" };
+const ago = (ms) => { const s = Math.max(0, Math.round((Date.now() - ms) / 1000)); return s < 90 ? s + "s ago" : s < 5400 ? Math.round(s / 60) + " min ago" : s < 172800 ? Math.round(s / 3600) + " h ago" : Math.round(s / 86400) + " d ago"; };
+let snap = null, lastOk = 0;
+
+const SIGS = {
+  mvrv: ["MVRV ratio", (m) => m.mvrv.toFixed(2), "calc", "Market value / realized value. Under 1 means holders are underwater on average. Past lows: 0.6 to 0.8."],
+  mvrvz: ["MVRV Z-score", (m) => m.mvrvz.toFixed(2), "calc", "Same idea, scaled by history. Below 0 is the classic deep-value zone."],
+  wma200: ["Price / 200-week average", (m) => m.wmaRatio.toFixed(2) + "x", "calc", "Long-term floor. Cycle lows have landed near or under 1.0x."],
+  drawdown: ["Drop from all-time high", (m) => pct(m.drawdown), "calc", "Past cycle lows: about -77% to -86%."],
+  puell: ["Puell multiple (miner stress)", (m) => m.puell.toFixed(2), "calc", "Miner income vs its 1-year average. Under 0.5 means miners are squeezed, typical of lows."],
+  fng: ["Fear & Greed index", (m) => m.fng, "live", "Crowd sentiment, 0 to 100. Single digits are capitulation."],
+  dma200: ["Price / 200-day average", (m) => m.dmaRatio.toFixed(2) + "x", "calc", "How far below the medium-term trend price is."],
+  timing: ["Cycle timing", (m) => m.daysSincePeak + " days since peak", "calc", "Past lows came about 11 to 15 months after the peak."],
+};
+const TAG = { live: ["LIVE", "live"], day: ["DAILY", "day"], calc: ["LIVE PRICE x DAILY CHAIN DATA", "calc"] };
+
+function render() {
+  const s = snap, m = s.m, lvl = s.level;
+  $("price").textContent = usd(s.spot.price);
+  $("pricesub").innerHTML = (m.chg24h != null ? pct(m.chg24h) + " vs yesterday's close &middot; " : "") + (m.chg7d != null ? pct(m.chg7d) + " 7d" : "") + " &middot; " + s.spot.source + ", " + ago(s.spot.at);
+  $("score").textContent = s.composite;
+  $("arc").setAttribute("stroke-dasharray", s.composite + " 100");
+  $("arc").setAttribute("stroke", COLORS[lvl.id]);
+  $("lvl").textContent = lvl.name; $("lvl").style.color = COLORS[lvl.id];
+  $("lvlnote").textContent = lvl.note;
+  $("scale").innerHTML = LEVELS.slice().reverse().map((l) => `<i class="${lvl.id >= l.id ? "on" : ""}" style="--c:${COLORS[lvl.id]}" title="${l.name}"></i>`).join("");
+  const parts = [];
+  if (m.capitulation) parts.push("Capitulation-size drop in progress.");
+  parts.push(m.aboveCycleLow < 0.03 ? "Price is sitting on this cycle's low, so the bottom may not be in yet." : m.aboveCycleLow < 0.15 ? "Price has bounced " + pct(m.aboveCycleLow) + " off the cycle low. A bottom could be forming, not confirmed." : "Price is " + pct(m.aboveCycleLow) + " above the cycle low. If the zone score was high at the low, that low may be the bottom.");
+  $("read").textContent = parts.join(" ");
+  $("watch").innerHTML = [
+    ["Cycle low so far", usd(m.cycleLow), m.cycleLowDate + " (daily close or live)"],
+    ["Above cycle low", pct(m.aboveCycleLow), "bounce size"],
+    ["All-time high", usd(m.ath), m.athDate + " (daily close)"],
+    ["Realized price", usd(m.realizedPrice), "avg cost of all coins, as of " + m.onchainDate],
+    ["Fear & Greed", s.fng ? s.fng.value + " " + s.fng.label : "n/a", s.fng ? "7d avg " + s.fng.avg7.toFixed(0) + ", " + ago(s.fng.at) : ""],
+    ["200-week average", usd(m.wma200), "price is " + m.wmaRatio.toFixed(2) + "x it"],
+  ].map(([a, b, c]) => `<div class="kv"><span>${a}</span><b>${b}</b><span>${c}</span></div>`).join("");
+  $("sigs").innerHTML = Object.keys(WEIGHTS).map((k) => {
+    const sg = s.signals[k]; if (!sg) return "";
+    const [name, fmt, kind, why] = SIGS[k];
+    const age = k === "fng" ? "updated " + ago(s.fng.at) : k === "mvrv" || k === "mvrvz" || k === "puell" ? "chain data as of " + m.onchainDate + " (daily, ~1 day behind)" : "price live, history daily";
+    const c = sg.score >= 75 ? "#10b981" : sg.score >= 50 ? "#fbbf24" : "#64748b";
+    return `<div class="sig"><div class="top"><span class="nm">${name}</span><span class="val">${fmt(m)} &middot; ${Math.round(sg.score)}/100</span></div>
+      <div class="bar"><i style="width:${sg.score}%;background:${c}"></i></div>
+      <div class="why">${why}</div><div class="why"><span class="tag ${TAG[kind][1]}">${TAG[kind][0]}</span> ${age} &middot; weight ${WEIGHTS[k]}%</div></div>`;
+  }).join("") + `<div class="why" style="margin-top:8px">Not included: % of supply in profit and exchange flows. No free source, so they are left out instead of guessed.</div>`;
+  renderPlan(); drawChart(s.chart, m);
+  const errs = s.errors.length ? `<div class="warn">Some feeds failed: ${s.errors.join("; ")}. Showing what loaded.</div>` : "";
+  $("foot").innerHTML = errs + `Data: Coinbase (live price, daily candles), CoinMetrics community API (MVRV, market cap, miner issuance), alternative.me (Fear &amp; Greed). Price refreshes every 15 s, everything else every 60 s. Chain data is daily, so MVRV and Puell move with the live price but their base is yesterday's. Not financial advice. This page never moves money.`;
+}
+
+function renderPlan() {
+  const amt = +$("amt").value || 0, score = snap ? snap.composite : -1;
+  const steps = [[58, 10, "Approaching"], [72, 25, "Bottom zone"], [85, 50, "Extreme zone"]];
+  const rows = [["Below 58", 0, "Wait"]].concat(steps.map(([s, p, n]) => [s + "+", p, n]));
+  const idx = score >= 85 ? 3 : score >= 72 ? 2 : score >= 58 ? 1 : 0;
+  $("plan").innerHTML = rows.map((r, i) => `<tr class="${i === idx ? "cur" : ""}"><td>${r[0]} ${r[2]}</td><td>${r[1]}% total</td><td>${usd(amt * r[1] / 100)}</td></tr>`).join("") +
+    `<tr><td>Rest (50%)</td><td>Confirmation</td><td>${usd(amt * 0.5)}</td></tr>`;
+}
+
+function drawChart(data, m) {
+  const cv = $("chart"), dpr = window.devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight;
+  cv.width = W * dpr; cv.height = H * dpr; const g = cv.getContext("2d"); g.scale(dpr, dpr);
+  const vals = data.flatMap((d) => [d.price, d.real, d.wma]).filter((v) => v);
+  const lo = Math.min(...vals) * 0.9, hi = Math.max(...vals) * 1.05, L = 44, R = 6, T = 8, B = 18;
+  const x = (i) => L + (i / (data.length - 1)) * (W - L - R), y = (v) => T + (1 - (v - lo) / (hi - lo)) * (H - T - B);
+  g.font = "11px sans-serif"; g.fillStyle = "#8b9bb4"; g.strokeStyle = "#223049"; g.lineWidth = 1;
+  for (let k = 0; k <= 4; k++) { const v = lo + (hi - lo) * k / 4, yy = y(v); g.beginPath(); g.moveTo(L, yy); g.lineTo(W - R, yy); g.stroke(); g.fillText("$" + Math.round(v / 1000) + "k", 2, yy + 4); }
+  [0, Math.floor(data.length / 2), data.length - 1].forEach((i) => g.fillText(new Date(data[i].t).toISOString().slice(0, 7), Math.min(x(i), W - 44), H - 3));
+  const line = (key, color, w) => { g.beginPath(); let on = false; data.forEach((d, i) => { if (d[key] == null) return; on ? g.lineTo(x(i), y(d[key])) : g.moveTo(x(i), y(d[key])); on = true; }); g.strokeStyle = color; g.lineWidth = w; g.stroke(); };
+  line("wma", "#a78bfa", 1.5); line("real", "#fbbf24", 1.5); line("price", "#e6edf6", 2);
+  g.fillStyle = "#34d399"; g.beginPath(); g.arc(x(data.length - 1), y(snap.spot.price), 3.5, 0, 7); g.fill();
+}
+
+async function full() {
+  try {
+    const s = await snapshot();
+    if (!s.ok) throw new Error(s.errors.join("; "));
+    s.yClose = s.spot.price / (1 + s.m.chg24h); snap = s; lastOk = Date.now(); render();
+    $("dot").className = "dot"; $("status").textContent = "LIVE";
+  } catch (e) {
+    $("dot").className = "dot off"; $("status").textContent = "feed problem";
+    $("foot").innerHTML = '<div class="warn">' + e.message + (snap ? " Showing last good data from " + ago(lastOk) + "." : "") + "</div>";
+  }
+}
+async function quick() {
+  if (!snap) return;
+  try { const sp = await fetchSpot(); snap.spot = sp; $("price").textContent = usd(sp.price);
+    $("pricesub").innerHTML = pct(sp.price / snap.yClose - 1) + " vs yesterday's close &middot; " + (snap.m.chg7d != null ? pct(snap.m.chg7d) + " 7d &middot; " : "") + sp.source + ", " + ago(sp.at); } catch {}
+}
+$("amt").value = localStorage.getItem("bcb-amt") || "5000";
+$("amt").addEventListener("input", () => { localStorage.setItem("bcb-amt", $("amt").value); if (snap) renderPlan(); });
+setInterval(() => { $("clock").textContent = "checked " + (lastOk ? ago(lastOk) : "..."); }, 1000);
+setInterval(full, 60000);
+setInterval(quick, 15000);
+window.addEventListener("resize", () => snap && drawChart(snap.chart, snap.m));
+document.addEventListener("visibilitychange", () => { if (!document.hidden && Date.now() - lastOk > 30000) full(); });
+full();
+</script>
 </body>
 </html>
