@@ -5,6 +5,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+  actions: write
 concurrency: status-check
 jobs:
   check:
@@ -14,6 +15,15 @@ jobs:
       - name: Load previous status (status branch)
         run: |
           git fetch origin status:status 2>/dev/null && git show status:status.json > status.json || true
+      - name: Age of previous status (seconds)
+        id: age
+        run: |
+          AGE=999999
+          if [ -f status.json ]; then
+            T=$(node -e 'try{console.log(Date.parse(JSON.parse(require("fs").readFileSync("status.json","utf8")).checkedAt)||0)}catch{console.log(0)}')
+            [ "$T" -gt 0 ] && AGE=$(( ( $(date +%s%3N) - T ) / 1000 ))
+          fi
+          echo "age=$AGE" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-node@v4
         with: { node-version: 20 }
       - run: node scripts/check.mjs status.json
@@ -27,3 +37,15 @@ jobs:
           git add status.json
           git commit -m "status $(date -u +%FT%TZ)"
           git push -f origin status-new:status
+      # GitHub's cron is best-effort and can go quiet for hours. Keep the loop alive ourselves:
+      # manual/chained runs wait ~14 min, then start the next run. A scheduled run only chains
+      # when the previous status was stale (more than 30 min), so the cron acts as a restart.
+      - name: Wait, then trigger the next run
+        if: github.event_name == 'workflow_dispatch' || steps.age.outputs.age > 1800
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sleep 840
+          curl -sf -X POST -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${{ github.repository }}/actions/workflows/status.yml/dispatches" \
+            -d '{"ref":"main"}'
