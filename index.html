@@ -116,11 +116,13 @@ function render() {
   $("scale").innerHTML = LEVELS.slice().reverse().map((l) => `<i class="${lvl.id >= l.id ? "on" : ""}" style="--c:${COLORS[lvl.id]}" title="${l.name}"></i>`).join("");
   const parts = [];
   if (m.capitulation) parts.push("Capitulation-size drop in progress.");
-  parts.push(m.aboveCycleLow < 0.03 ? "Price is sitting on this cycle's low, so the bottom may not be in yet." : m.aboveCycleLow < 0.15 ? "Price has bounced " + pct(m.aboveCycleLow) + " off the cycle low. A bottom could be forming, not confirmed." : "Price is " + pct(m.aboveCycleLow) + " above the cycle low. If the zone score was high at the low, that low may be the bottom.");
+  parts.push(m.aboveCycleLow < 0.03 ? "Price is sitting on this cycle's lowest close, so the bottom may not be in yet." : m.aboveCycleLow < 0.15 ? "Price has bounced " + pct(m.aboveCycleLow) + " off the lowest close. A bottom could be forming, not confirmed." : "Price is " + pct(m.aboveCycleLow) + " above the lowest close. If the zone score was high at the low, that low may be the bottom.");
   $("read").textContent = parts.join(" ");
   $("watch").innerHTML = [
-    ["Cycle low so far", usd(m.cycleLow), m.cycleLowDate + " (daily close or live)"],
-    ["Above cycle low", pct(m.aboveCycleLow), "bounce size"],
+    ["Lowest daily close", usd(m.cycleLow), m.cycleLowDate + " (UTC daily close)"],
+    ["Lowest intraday price", m.cycleLowIntraday != null ? usd(m.cycleLowIntraday) : "n/a", m.cycleLowIntraday != null ? m.cycleLowIntradayDate + " (Coinbase BTC-USD candle low)" : "Coinbase candles unavailable"],
+    ["Above lowest close", pct(m.aboveCycleLow), "rebound off the close"],
+    ["Above intraday low", m.aboveIntradayLow != null ? pct(m.aboveIntradayLow) : "n/a", "rebound off the wick low"],
     ["All-time high", usd(m.ath), m.athDate + " (daily close)"],
     ["Realized price", usd(m.realizedPrice), "avg cost of all coins, as of " + m.onchainDate],
     ["Fear & Greed", s.fng ? s.fng.value + " " + s.fng.label : "n/a", s.fng ? "7d avg " + s.fng.avg7.toFixed(0) + ", " + ago(s.fng.at) : ""],

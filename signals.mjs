@@ -42,9 +42,17 @@ export async function fetchFng() {
 }
 
 export async function fetchCoinbaseDaily() {
-  const rows = await getJson(SOURCES.coinbase + "/candles?granularity=86400");
-  // [time, low, high, open, close, volume], newest first
-  return rows.map((r) => ({ t: r[0] * 1000, low: r[1], high: r[2], close: r[4] })).sort((a, b) => a.t - b.t);
+  // Coinbase returns at most 300 daily candles per call, so page back ~580 days (covers the whole cycle since the peak).
+  // candle = [time, low, high, open, close, volume]
+  const DAY = 864e5, end = Date.now();
+  const pages = await Promise.all([0, 1].map((k) => {
+    const e = end - k * 290 * DAY, s = e - 290 * DAY;
+    const q = "?granularity=86400&start=" + new Date(s).toISOString() + "&end=" + new Date(e).toISOString();
+    return getJson(SOURCES.coinbase + "/candles" + q);
+  }));
+  const byT = new Map();
+  for (const rows of pages) for (const r of rows) byT.set(r[0], { t: r[0] * 1000, low: r[1], high: r[2], close: r[4] });
+  return [...byT.values()].sort((a, b) => a.t - b.t);
 }
 
 let cmCache = null;
@@ -165,8 +173,21 @@ export async function snapshot() {
   let low = Infinity, lowT = 0;
   for (const r of since) if (r.price < low) { low = r.price; lowT = r.t; }
   if (spot.price < low) { low = spot.price; lowT = now; }
-  m.cycleLow = low; m.cycleLowDate = day(lowT);
-  m.aboveCycleLow = spot.price / low - 1;
+  // lowest DAILY CLOSE since the peak (closed UTC days only). Kept under the old names for the status check.
+  const lowClose = Math.min(...since.map((r) => r.price));
+  const lowCloseT = since.find((r) => r.price === lowClose).t;
+  m.cycleLow = lowClose; m.cycleLowDate = day(lowCloseT);
+  m.aboveCycleLow = spot.price / lowClose - 1;
+  // lowest INTRADAY price since the peak: Coinbase candle lows (incl. today's partial candle) and the live price.
+  m.cycleLowIntraday = null; m.cycleLowIntradayDate = null; m.aboveIntradayLow = null;
+  const cands = (cb || []).filter((c) => c.t >= athT);
+  if (cands.length) {
+    let il = Infinity, ilT = 0;
+    for (const c of cands) if (c.low < il) { il = c.low; ilT = c.t; }
+    if (spot.price < il) { il = spot.price; ilT = now; }
+    m.cycleLowIntraday = il; m.cycleLowIntradayDate = day(ilT);
+    m.aboveIntradayLow = spot.price / il - 1;
+  }
   const p = (n) => base[base.length - n]?.price;
   m.chg24h = spot.price / base[base.length - 1].price - 1; // vs. yesterday's UTC close
   m.chg7d = p(7) ? spot.price / p(7) - 1 : null;
